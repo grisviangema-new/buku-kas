@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1a1817">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Buku Kas &amp; Jurnal Trading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tenang dan teliti, seperti meja grafis koran untuk uang pribadi.
+   IDEA: buku kas/buku tabungan: tiap baris satu mutasi, saldo selalu terlihat.
+   PICTURE: angka kekayaan bersih besar + kurva bulanan; formulir catat yang selalu sedia.
+   COLOUR and TYPE: dasar merah muda pucat, tinta hitam, teal = masuk/untung, claret = keluar/rugi; Libre Franklin.
+   LAYOUT: navigasi tab di atas, satu kolom kerja maks 1240px, tombol Catat melayang. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff4f0,#261c18);--card2:light-dark(#ffece6,#2f231e);
+--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#6b5d58,#b3a39c);--line:light-dark(#efc9bf,#45332c);
+--teal:light-dark(#0d7680,#4fb3bb);--claret:light-dark(#990f3d,#ff7a9c);--accent:light-dark(#1a1817,#f3e9e4);
+--warn:light-dark(#8a5a00,#f0b84a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,30px)}h3{font-size:17px;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:4px 16px;padding-top:10px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:19px;white-space:nowrap}
+.status{font-size:13px;color:var(--mute);margin-left:auto;text-align:right}@media(max-width:600px){.status{margin-left:0;text-align:left;font-size:12px;flex-basis:100%}}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:12px 14px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent;min-height:44px}
+nav a.on{color:var(--ink);border-color:var(--ink)}
+main{padding:22px 0 110px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+@media(max-width:900px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin-bottom:12px}
+.hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}.hd h3{margin:0}.hd .sp{margin-left:auto}
+.big{font-size:clamp(34px,6vw,52px);font-weight:800;line-height:1.05;letter-spacing:-.01em;white-space:nowrap}
+.lbl{font-size:13px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--card2);border-radius:10px;padding:12px 14px}.kpi b{display:block;font-size:20px;font-weight:800;white-space:nowrap}
+.pos{color:var(--teal)}.neg{color:var(--claret)}.mute{color:var(--mute)}.warn{color:var(--warn)}
+.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600;text-align:left;padding:8px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.sum td{font-weight:800;border-top:2px solid var(--ink)}
+tr.grp td{font-weight:600;background:var(--card2)}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--card2)}
+.scroll{overflow-x:auto}
+.list{display:flex;flex-direction:column}
+.row{display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:52px}
+.row:hover{background:var(--card2)}
+.row .t{flex:1}.row .t div:first-child{font-weight:600}.row .t div+div{font-size:13px;color:var(--mute)}
+.day{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-weight:600;padding:16px 4px 6px;border-bottom:1px solid var(--line)}
+.bar{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:6px}
+.bar i.over{background:var(--claret)}.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.brow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.6fr) auto;overflow-wrap:anywhere;gap:10px;align-items:center;padding:7px 0;font-size:15px}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.sm{min-height:180px}.fig.tall{min-height:300px}@media(min-width:901px){.fig.tall{min-height:420px}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.del{color:var(--claret);border-color:var(--claret);background:transparent}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.fab{position:fixed;right:max(4vw,16px);bottom:22px;z-index:6;min-height:56px;padding:0 24px;border-radius:30px;box-shadow:0 8px 24px rgb(0 0 0/.25);font-size:17px}
+.seg{display:flex;gap:4px;flex-wrap:wrap;background:var(--card2);border-radius:12px;padding:4px}
+.seg button{flex:1 1 auto;min-height:40px;border:0;background:transparent;border-radius:9px;padding:0 12px;font-weight:600;color:var(--mute);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.15)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.tools>*{flex:0 1 auto}
+input,select,textarea{min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%}
+textarea{min-height:80px;resize:vertical}
+label.f{display:block;margin-bottom:12px}label.f>span{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+@media(max-width:520px){.f3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+.chip{border:1px solid var(--line);background:var(--card2);border-radius:20px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:34px}
+.hint{font-size:13px;color:var(--mute);margin:-6px 0 12px}
+.err{color:var(--claret);font-weight:600;font-size:14px;min-height:1em}
+.ovl{position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:min(680px,100%);max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px max(4vw,16px) 24px}
+@media(min-width:700px){.ovl{align-items:center}.sheet{border-radius:18px}}
+.sheet .hd h2{font-size:24px}
+.x{margin-left:auto;border:0;background:transparent;font-size:26px;cursor:pointer;min-width:44px;min-height:44px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.acts .sp{flex:1}
+.jl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 40px;gap:6px;margin-bottom:6px;align-items:center}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:30;font-weight:600;max-width:90vw}
+.empty{padding:28px 10px;text-align:center;color:var(--mute)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--card2);color:var(--mute);white-space:nowrap}
+.pill.t{background:var(--teal);color:var(--bg)}.pill.c{background:var(--claret);color:var(--bg)}
+.plan{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--card)}
+.plan .meta{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:8px 0}
+.note{background:var(--card2);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:8px;white-space:pre-wrap}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td:empty{display:none}.stack tr.sum td{border:0}.big{font-size:34px}}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:up .2s ease-out}@keyframes up{from{transform:translateY(24px);opacity:0}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div class="brand">Buku Kas</div><div class="status" id="status">Memuat data…</div></div>
+  <nav id="nav">
+    <a href="#beranda">Beranda</a><a href="#riwayat">Riwayat</a><a href="#budget">Budget</a><a href="#laporan">Laporan</a><a href="#investasi">Investasi</a><a href="#pengaturan">Pengaturan</a>
+  </nav>
+</div></header>
+<main><div class="wrap" id="view"><div class="empty">Memuat data…</div></div></main>
+<button class="btn pri fab" id="fab" type="button">+ Catat</button>
+<script>
+/* Mesin pembukuan: double-entry + jurnal trading (rata-rata tertimbang). Murni, tanpa DOM. */
+var E = (function () {
+  var KELAS = {
+    saham:    { nama: 'Saham IDX', sat: 'lot',     mult: 100,  akun: 'investasi-saham',  dana: 'akun-stockbit', hargaLbl: 'Harga per lembar' },
+    emas:     { nama: 'Emas',      sat: 'gram',    mult: 1,    akun: 'investasi-emas',   dana: 'akun-pluang',   hargaLbl: 'Harga per gram' },
+    crypto:   { nama: 'Crypto',    sat: 'unit',    mult: 1,    akun: 'investasi-crypto', dana: 'akun-pluang',   hargaLbl: 'Harga per unit (Rp)' },
+    obligasi: { nama: 'Obligasi',  sat: 'nominal', mult: 0.01, akun: 'obligasi',         dana: 'akun-stockbit', hargaLbl: 'Harga (% dari nominal)' },
+    deposito: { nama: 'Deposito',  sat: 'nominal', mult: 0.01, akun: 'deposito',         dana: 'rekening-bank-jatim', hargaLbl: 'Harga (%), biasanya 100' }
+  };
+  var DEBIT = { aset: 1, beban: 1 };
+  function sgn(tipe) { return DEBIT[tipe] ? 1 : -1; }
+  function r2(x) { return Math.round(x * 100) / 100; }
+  function days(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
+
+  /* Angka rupiah: "27000+20000", "27rb", "1,5jt", "1.250.000" */
+  function parseJml(s) {
+    if (typeof s === 'number') return s;
+    s = String(s == null ? '' : s).toLowerCase().replace(/\s+/g, '').replace(/rp/g, '');
+    if (!s) return NaN;
+    s = s.replace(/(\d)\.(?=\d{3}(?:\D|$))/g, '$1').replace(/,/g, '.');
+    var i = 0;
+    function num() {
+      var m = /^\d+(?:\.\d+)?/.exec(s.slice(i)); if (!m) throw 0; i += m[0].length;
+      var v = parseFloat(m[0]), u = /^(juta|jt|ribu|rb|k)/.exec(s.slice(i));
+      if (u) { i += u[0].length; v *= u[0][0] === 'j' ? 1e6 : 1e3; }
+      return v;
+    }
+    function atom() {
+      if (s[i] === '-') { i++; return -atom(); }
+      if (s[i] === '(') { i++; var v = expr(); if (s[i] !== ')') throw 0; i++; return v; }
+      return num();
+    }
+    function term() { var v = atom(); while (s[i] === '*' || s[i] === '/' || s[i] === 'x') { var o = s[i++], w = atom(); v = o === '/' ? v / w : v * w; } return v; }
+    function expr() { var v = term(); while (s[i] === '+' || s[i] === '-') { var o = s[i++], w = term(); v = o === '+' ? v + w : v - w; } return v; }
+    try { var v = expr(); if (i !== s.length || !isFinite(v)) return NaN; return r2(v); } catch (e) { return NaN; }
+  }
+  function parseQty(s) { if (typeof s === 'number') return s; s = String(s || '').trim(); if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); var v = parseFloat(String(s || '').replace(/\s/g, '').replace(',', '.')); return isFinite(v) ? v : NaN; }
+
+  function urut(trxs) {
+    return trxs.slice().sort(function (a, b) { return a.tgl < b.tgl ? -1 : a.tgl > b.tgl ? 1 : (a.dibuat || 0) - (b.dibuat || 0); });
+  }
+
+  function build(akun, aset, trxs) {
+    var A = {}, S = {}, pos = {}, sells = [], ledger = [], warn = [];
+    akun.forEach(function (a) { A[a.id] = a; });
+    aset.forEach(function (x) { S[x.id] = x; });
+    urut(trxs).forEach(function (t) {
+      var L = [], info = null, j = +t.jml || 0;
+      if (t.jenis === 'keluar') L = [{ a: t.akun, d: j }, { a: t.dari, k: j }];
+      else if (t.jenis === 'masuk') L = [{ a: t.ke, d: j }, { a: t.akun, k: j }];
+      else if (t.jenis === 'transfer') {
+        L = [{ a: t.ke, d: j }, { a: t.dari, k: j }];
+        if (+t.biaya > 0) L.push({ a: t.akunBiaya || 'admin-pajak', d: +t.biaya }, { a: t.dari, k: +t.biaya });
+      } else if (t.jenis === 'jurnal') L = (t.baris || []).map(function (b) { return { a: b.a, d: +b.d || 0, k: +b.k || 0 }; });
+      else if (t.jenis === 'trade') {
+        var x = S[t.aset];
+        if (!x) { warn.push({ id: t.id, msg: 'Trade ' + t.tgl + ' merujuk aset yang sudah dihapus' }); }
+        else {
+          var K = KELAS[x.kelas] || KELAS.saham, hold = x.akun || K.akun, mult = K.mult;
+          var p = pos[x.id] || (pos[x.id] = { qty: 0, cost: 0, buka: null, real: 0, div: 0, fee: 0 });
+          var q = +t.qty || 0, h = +t.harga || 0, fee = +t.fee || 0;
+          if (t.sisi === 'beli') {
+            var v = r2(q * h * mult + fee);
+            if (p.qty <= 1e-9) p.buka = t.tgl;
+            p.qty += q; p.cost += v; p.fee += fee;
+            L = [{ a: hold, d: v }, { a: t.kas, k: v }];
+            info = { nilai: v };
+          } else if (t.sisi === 'jual') {
+            if (q > p.qty + 1e-9) warn.push({ id: t.id, msg: 'Jual ' + x.kode + ' ' + q + ' ' + K.sat + ' pada ' + t.tgl + ' melebihi posisi (' + r2(p.qty) + ')' });
+            var qq = Math.min(q, p.qty), net = r2(q * h * mult - fee);
+            var co = p.qty > 0 ? r2(p.cost / p.qty * qq) : 0, pnl = r2(net - co);
+            var hari = p.buka ? days(p.buka, t.tgl) : null;
+            p.qty -= qq; p.cost -= co; p.real += pnl; p.fee += fee;
+            if (p.qty < 1e-9) { p.qty = 0; p.cost = 0; p.buka = null; }
+            L = [{ a: t.kas, d: net }, { a: hold, k: co }];
+            if (pnl > 0) L.push({ a: 'capital-gain', k: pnl }); else if (pnl < 0) L.push({ a: 'capital-loss', d: -pnl });
+            info = { id: t.id, tgl: t.tgl, aset: x.id, kode: x.kode, kelas: x.kelas, qty: q, net: net, co: co, pnl: pnl, ret: co ? pnl / co : 0, hari: hari, rencana: t.rencana || null };
+            sells.push(info);
+          } else {
+            var acc = t.sisi === 'dividen' ? 'dividen' : 'bunga';
+            L = [{ a: t.kas, d: j }, { a: acc, k: j }];
+            p.div += j; info = { nilai: j };
+          }
+        }
+      }
+      L = L.filter(function (l) { return (l.d || 0) !== 0 || (l.k || 0) !== 0; });
+      L.forEach(function (l) { if (!A[l.a]) warn.push({ id: t.id, msg: 'Transaksi ' + t.tgl + ' memakai akun yang tidak ada (' + l.a + ')' }); });
+      ledger.push({ t: t, L: L, info: info });
+    });
+    return { A: A, S: S, pos: pos, sells: sells, ledger: ledger, warn: warn, akun: akun, aset: aset };
+  }
+
+  /* modal awal otomatis agar neraca seimbang */
+  function modalAwal(akun) {
+    var s = 0;
+    akun.forEach(function (a) {
+      if (a.auto) return;
+      if (a.tipe === 'aset') s += +a.saldo || 0;
+      else if (a.tipe === 'kewajiban' || a.tipe === 'ekuitas') s -= +a.saldo || 0;
+    });
+    return r2(s);
+  }
+  function saldoAwal(a, akun) { return a.auto ? modalAwal(akun) : (a.tipe === 'pendapatan' || a.tipe === 'beban') ? 0 : (+a.saldo || 0); }
+
+  /* saldo semua akun (tanda normal) s.d. tanggal (inklusif), dari..s.d. bila 'dari' diberikan (tanpa saldo awal) */
+  function saldo(R, sampai, dari) {
+    var out = {};
+    R.akun.forEach(function (a) { out[a.id] = dari ? 0 : saldoAwal(a, R.akun); });
+    R.ledger.forEach(function (e) {
+      if (sampai && e.t.tgl > sampai) return;
+      if (dari && e.t.tgl < dari) return;
+      e.L.forEach(function (l) {
+        var a = R.A[l.a]; if (!a) return;
+        out[l.a] = r2((out[l.a] || 0) + sgn(a.tipe) * ((l.d || 0) - (l.k || 0)));
+      });
+    });
+    return out;
+  }
+  function jumlahTipe(R, bal, tipe) { var s = 0; R.akun.forEach(function (a) { if (a.tipe === tipe) s += bal[a.id] || 0; }); return r2(s); }
+
+  /* arus per bulan per akun: {'2026-12': {akunId: nilai normal}} */
+  function arusBulanan(R) {
+    var m = {};
+    R.ledger.forEach(function (e) {
+      var k = e.t.tgl.slice(0, 7), o = m[k] || (m[k] = {});
+      e.L.forEach(function (l) { var a = R.A[l.a]; if (!a) return; o[l.a] = r2((o[l.a] || 0) + sgn(a.tipe) * ((l.d || 0) - (l.k || 0))); });
+    });
+    return m;
+  }
+
+  function hargaPasar(R) {
+    var rows = [];
+    Object.keys(R.pos).forEach(function (id) {
+      var p = R.pos[id], x = R.S[id]; if (!x) return;
+      var K = KELAS[x.kelas] || KELAS.saham, has = x.harga != null && x.harga !== '' && isFinite(+x.harga);
+      var nilai = p.qty > 0 ? (has ? r2(p.qty * x.harga * K.mult) : p.cost) : 0;
+      rows.push({ x: x, K: K, p: p, avg: p.qty > 0 ? p.cost / (p.qty * K.mult) : 0, nilai: nilai, adaHarga: has, upnl: p.qty > 0 && has ? r2(nilai - p.cost) : 0 });
+    });
+    return rows;
+  }
+
+  function statistik(sells) {
+    var n = sells.length, w = sells.filter(function (s) { return s.pnl > 0; }), l = sells.filter(function (s) { return s.pnl < 0; });
+    var sum = function (a, f) { return a.reduce(function (t, s) { return t + f(s); }, 0); };
+    var gw = sum(w, function (s) { return s.pnl; }), gl = -sum(l, function (s) { return s.pnl; }), tot = gw - gl;
+    var peak = 0, cum = 0, dd = 0, kurva = [];
+    urut(sells).forEach(function (s) { cum += s.pnl; peak = Math.max(peak, cum); dd = Math.max(dd, peak - cum); kurva.push({ tgl: s.tgl, v: r2(cum) }); });
+    var hs = sells.filter(function (s) { return s.hari != null; });
+    return {
+      n: n, menang: w.length, kalah: l.length, winRate: n ? w.length / n : 0,
+      avgWin: w.length ? gw / w.length : 0, avgLoss: l.length ? gl / l.length : 0,
+      avgWinPct: w.length ? sum(w, function (s) { return s.ret; }) / w.length : 0,
+      avgLossPct: l.length ? -sum(l, function (s) { return s.ret; }) / l.length : 0,
+      expectancy: n ? tot / n : 0, profitFactor: gl ? gw / gl : (gw ? Infinity : 0),
+      total: r2(tot), maxDD: r2(dd), avgHari: hs.length ? sum(hs, function (s) { return s.hari; }) / hs.length : null, kurva: kurva
+    };
+  }
+
+  return { KELAS: KELAS, sgn: sgn, r2: r2, days: days, parseJml: parseJml, parseQty: parseQty, urut: urut, build: build,
+    modalAwal: modalAwal, saldoAwal: saldoAwal, saldo: saldo, jumlahTipe: jumlahTipe, arusBulanan: arusBulanan,
+    hargaPasar: hargaPasar, statistik: statistik };
+})();
+if (typeof module !== 'undefined') module.exports = E;
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const nf0 = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+const num = (v, d = 2) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: d }).format(v || 0);
+const rp = v => (v < -0.5 ? '−' : '') + 'Rp ' + nf0.format(Math.abs(Math.round(v || 0)));
+const rps = v => (v > 0.5 ? '+' : '') + rp(v);
+const pct = v => (v * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%';
+const ringkas = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1e9 ? num(a / 1e9, 1) + ' M' : a >= 1e6 ? num(a / 1e6, 1) + ' jt' : a >= 1e3 ? num(a / 1e3, 0) + ' rb' : num(a, 0)); };
+const cls = v => v > 0.5 ? 'pos' : v < -0.5 ? 'neg' : '';
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const ymLabel = k => BLN[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4);
+const tglLabel = d => d ? (+d.slice(8, 10)) + ' ' + BLN[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4) : '';
+const addMonth = (k, n) => { let y = +k.slice(0, 4), m = +k.slice(5, 7) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + pad(m + 1); };
+const lastDay = k => k + '-' + pad(new Date(+k.slice(0, 4), +k.slice(5, 7), 0).getDate());
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const ls = { get(k, d) { try { const v = localStorage.getItem('bk.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('bk.' + k, JSON.stringify(v)); } catch (e) {} } };
+
+const ST = { akun: [], aset: [], setelan: {}, trx: [], rencana: [], db: null, siap: {}, mode: 'memuat' };
+let R = null, ARUS = {};
+const UI = { bulan: today().slice(0, 7), cari: '', fAkun: '', fJenis: '', fBulan: '', limit: 150, lap: 'lr', tahun: today().slice(0, 4), nrcTgl: today(), bb: ls.get('bb', 'kas-tunai'), bbBulan: '', kat: today().slice(0, 7), inv: 'portofolio', budMode: 'bulan', hargaEdit: false, statTahun: '' };
+
+function hitung() { R = E.build(ST.akun, ST.aset, ST.trx); ARUS = E.arusBulanan(R); }
+const A = id => R.A[id];
+const nama = id => (R.A[id] && R.A[id].nama) || id || '?';
+const byTipe = t => ST.akun.filter(a => a.tipe === t);
+const bayarAkun = () => ST.akun.filter(a => a.bayar);
+const budgetBln = a => !a.budget ? 0 : a.periode === 'tahunan' ? a.budget / 12 : +a.budget;
+const budgetThn = a => !a.budget ? 0 : a.periode === 'tahunan' ? +a.budget : a.budget * 12;
+
+/* ---------- penyimpanan ---------- */
+const antri = {};
+function tulis(path, fn) {
+  const p = (antri[path] || Promise.resolve()).then(fn);
+  antri[path] = p.catch(() => {});
+  return p.catch(e => { toast('Gagal menyimpan: ' + ((e && (e.message || e.code)) || e)); throw e; });
+}
+const IDB = {
+  db: null,
+  open() { return new Promise((res, rej) => { const r = indexedDB.open('bukukas', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs'); r.onsuccess = () => { IDB.db = r.result; res(); }; r.onerror = () => rej(r.error); }); },
+  all() { return new Promise((res, rej) => { const out = [], q = IDB.db.transaction('docs').objectStore('docs').openCursor(); q.onsuccess = () => { const c = q.result; if (c) { out.push([c.key, c.value]); c.continue(); } else res(out); }; q.onerror = () => rej(q.error); }); },
+  put(k, v) { return new Promise((res, rej) => { const tx = IDB.db.transaction('docs', 'readwrite'), st = tx.objectStore('docs'); if (v == null) st.delete(k); else st.put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); }
+};
+function simpanDoc(path, data) {
+  if (!ST.db && IDB.db) return tulis(path, () => IDB.put(path, data)).then(() => lokal(path, data));
+  if (!ST.db) { lokal(path, data); return Promise.resolve(); }
+  return tulis(path, () => ST.db.doc(path).set(data));
+}
+function hapusDoc(path) {
+  if (!ST.db && IDB.db) return tulis(path, () => IDB.put(path, null)).then(() => lokal(path, null));
+  if (!ST.db) { lokal(path, null); return Promise.resolve(); }
+  return tulis(path, () => ST.db.doc(path).delete());
+}
+function lokal(path, data, diam) {
+  const [c, id] = path.split('/');
+  if (c === 'meta') { if (id === 'akun') ST.akun = data.list; if (id === 'aset') ST.aset = data.list; if (id === 'setelan') ST.setelan = data; }
+  else { const arr = ST[c]; const i = arr.findIndex(x => x.id === id); if (data == null) { if (i >= 0) arr.splice(i, 1); } else { const d = Object.assign({}, data, { id }); if (i >= 0) arr[i] = d; else arr.push(d); } }
+  if (!diam) siapRender();
+}
+const simpanAkun = list => simpanDoc('meta/akun', { list });
+const simpanAset = list => simpanDoc('meta/aset', { list });
+const strip = o => { const d = Object.assign({}, o); delete d.id; Object.keys(d).forEach(k => d[k] === undefined && delete d[k]); return d; };
+
+/* ---------- UI umum ---------- */
+let tTimer;
+function toast(m) { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); } t.textContent = m; clearTimeout(tTimer); tTimer = setTimeout(() => t.remove(), 2600); }
+function openSheet(html, mount) {
+  closeSheet();
+  const o = document.createElement('div'); o.className = 'ovl'; o.id = 'ovl';
+  o.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>';
+  o.addEventListener('click', e => { if (e.target === o) closeSheet(); });
+  document.body.appendChild(o); document.body.style.overflow = 'hidden';
+  if (mount) mount(o.firstChild);
+  const f = o.querySelector('[autofocus]') || o.querySelector('input,select'); if (f) setTimeout(() => f.focus(), 30);
+}
+function closeSheet() { const o = $('#ovl'); if (o) o.remove(); document.body.style.overflow = ''; }
+function konfirmasi(msg, okLbl, fn) {
+  openSheet('<div class="hd"><h2>Yakin?</h2><button class="x" data-x>×</button></div><p>' + esc(msg) + '</p><div class="acts"><button class="btn" data-x>Batal</button><span class="sp"></span><button class="btn del" id="ok">' + esc(okLbl) + '</button></div>',
+    s => { s.querySelector('#ok').onclick = () => { closeSheet(); fn(); }; });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('click', e => { if (e.target.closest('[data-x]')) closeSheet(); });
+
+function optAkun(list, sel, kosong) {
+  const g = {};
+  list.forEach(a => { const k = a.tipe + (a.grup && a.grup.length ? ' · ' + a.grup.join(' › ') : ''); (g[k] = g[k] || []).push(a); });
+  return (kosong ? '<option value="">' + esc(kosong) + '</option>' : '') + Object.keys(g).map(k => '<optgroup label="' + esc(k) + '">' + g[k].map(a => '<option value="' + esc(a.id) + '"' + (a.id === sel ? ' selected' : '') + '>' + esc(a.nama) + '</option>').join('') + '</optgroup>').join('');
+}
+const opts = (arr, sel) => arr.map(([v, l]) => '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(l) + '</option>').join('');
+const seg = (name, items, cur) => '<div class="seg" role="tablist">' + items.map(([v, l]) => '<button type="button" data-seg="' + name + '" data-v="' + esc(v) + '" class="' + (v === cur ? 'on' : '') + '">' + esc(l) + '</button>').join('') + '</div>';
+const bulanTersedia = () => { const s = new Set(Object.keys(ARUS)); s.add(today().slice(0, 7)); return [...s].sort().reverse(); };
+
+/* ---------- grafik ---------- */
+const OBS = [];
+function grafikGaris(el, pts, opt = {}) {
+  const draw = () => {
+    const W = el.clientWidth, H = el.clientHeight; if (!W || !pts.length) { el.innerHTML = ''; return; }
+    const sm = W < 520, pl = sm ? 8 : 64, pr = 14, pt = 16, pb = 28;
+    const ys = pts.map(p => p.v); let lo = Math.min(...ys), hi = Math.max(...ys); if (opt.nol) { lo = Math.min(0, lo); hi = Math.max(0, hi); } const pd = (hi - lo) * 0.12 || Math.abs(hi) * 0.05 || 1; if (!opt.nol || lo < 0) lo -= pd; hi += pd; const span = hi - lo;
+    const x = i => pl + (pts.length === 1 ? (W - pl - pr) / 2 : i * (W - pl - pr) / (pts.length - 1));
+    const y = v => pt + (1 - (v - lo) / span) * (H - pt - pb);
+    const css = getComputedStyle(document.documentElement), ink = css.getPropertyValue('--ink'), mute = css.getPropertyValue('--mute'), line = css.getPropertyValue('--line'), col = css.getPropertyValue(opt.warna || '--teal');
+    let s = '';
+    const ticks = 4;
+    for (let i = 0; i <= ticks; i++) { const v = lo + span * i / ticks, yy = y(v); s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + line + '"/>'; if (!sm) s += '<text x="' + (pl - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="12" fill="' + mute + '">' + esc(ringkas(v)) + '</text>'; }
+    if (lo < 0) s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="' + ink + '" stroke-width="1"/>';
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1)).join('');
+    s += '<path d="' + d + 'L' + x(pts.length - 1) + ' ' + y(Math.max(lo, 0)) + 'L' + x(0) + ' ' + y(Math.max(lo, 0)) + 'Z" fill="' + col + '" opacity=".12"/>';
+    s += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2.5" stroke-linejoin="round"/>';
+    const step = Math.ceil(pts.length / (sm ? 4 : 8));
+    pts.forEach((p, i) => { if (i % step === 0 || i === pts.length - 1) s += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="' + (i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle') + '" font-size="12" fill="' + mute + '">' + esc(p.l) + '</text>'; });
+    const last = pts[pts.length - 1];
+    s += '<circle cx="' + x(pts.length - 1) + '" cy="' + y(last.v) + '" r="4.5" fill="' + col + '"><title>' + esc(last.l + ': ' + rp(last.v)) + '</title></circle>';
+    pts.forEach((p, i) => { s += '<circle cx="' + x(i) + '" cy="' + y(p.v) + '" r="9" fill="transparent"><title>' + esc(p.l + ': ' + rp(p.v)) + '</title></circle>'; });
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(opt.aria || 'grafik') + '">' + s + '</svg>';
+  };
+  const ro = new ResizeObserver(draw); ro.observe(el); OBS.push(ro);
+}
+const barBaris = (label, v, max, cap, kelas) => '<div class="brow"><div>' + label + '</div><div class="bar"><i class="' + (kelas || '') + '" style="width:' + Math.max(0, Math.min(100, max ? v / max * 100 : 0)).toFixed(1) + '%"></i>' + (cap ? '<u style="left:' + Math.min(100, cap / max * 100).toFixed(1) + '%"></u>' : '') + '</div><div class="r">' + rp(v) + '</div></div>';
+
+/* ---------- deskripsi transaksi ---------- */
+function desk(e) {
+  const t = e.t;
+  if (t.jenis === 'keluar') return { judul: nama(t.akun), sub: 'dari ' + nama(t.dari), v: -t.jml, k: 'neg' };
+  if (t.jenis === 'masuk') return { judul: nama(t.akun), sub: 'ke ' + nama(t.ke), v: t.jml, k: 'pos' };
+  if (t.jenis === 'transfer') return { judul: 'Transfer', sub: nama(t.dari) + ' → ' + nama(t.ke) + (t.biaya > 0 ? ' · biaya ' + rp(t.biaya) : ''), v: t.jml, k: '' };
+  if (t.jenis === 'jurnal') { const d = e.L.reduce((s, l) => s + (l.d || 0), 0); return { judul: 'Jurnal umum', sub: [...new Set(e.L.map(l => nama(l.a)))].join(', '), v: d, k: '' }; }
+  const x = R.S[t.aset], K = x && E.KELAS[x.kelas] || E.KELAS.saham, kode = x ? x.kode : '?';
+  if (t.sisi === 'beli') return { judul: 'Beli ' + kode, sub: num(t.qty, 6) + ' ' + K.sat + ' @ ' + num(t.harga, 4) + ' · dari ' + nama(t.kas), v: e.info ? e.info.nilai : 0, k: '' };
+  if (t.sisi === 'jual') return { judul: 'Jual ' + kode, sub: num(t.qty, 6) + ' ' + K.sat + ' @ ' + num(t.harga, 4) + (e.info ? ' · P/L ' + rps(e.info.pnl) : ''), v: e.info ? e.info.net : 0, k: e.info ? cls(e.info.pnl) : '' };
+  return { judul: (t.sisi === 'dividen' ? 'Dividen ' : 'Bunga/kupon ') + kode, sub: 'ke ' + nama(t.kas), v: t.jml, k: 'pos' };
+}
+const barisTrx = e => { const d = desk(e); return '<div class="row" data-edit="' + esc(e.t.id) + '"><div class="t"><div>' + esc(d.judul) + '</div><div>' + esc(d.sub) + (e.t.ket ? ' · ' + esc(e.t.ket) : '') + '</div></div><div class="r ' + d.k + '">' + (d.k === 'neg' ? rp(d.v) : d.k === 'pos' && e.t.jenis !== 'trade' ? '+' + rp(d.v) : rp(d.v)) + '</div></div>'; };
+
+/* ---------- BERANDA ---------- */
+function ioBulan(k) { const o = ARUS[k] || {}; let i = 0, x = 0; ST.akun.forEach(a => { if (a.tipe === 'pendapatan') i += o[a.id] || 0; else if (a.tipe === 'beban') x += o[a.id] || 0; }); return { i, x, s: i - x }; }
+function seriKekayaan() {
+  const mulai = (ST.setelan.mulai || today()).slice(0, 7), kini = today().slice(0, 7);
+  let base = 0; ST.akun.forEach(a => { const s = E.saldoAwal(a, ST.akun); if (a.tipe === 'aset') base += s; else if (a.tipe === 'kewajiban') base -= s; });
+  const pts = [], months = []; for (let k = mulai, n = 0; k <= kini && n < 240; k = addMonth(k, 1), n++) months.push(k);
+  let cum = base;
+  months.forEach(k => { const o = ARUS[k] || {}; ST.akun.forEach(a => { if (a.tipe === 'aset') cum += o[a.id] || 0; else if (a.tipe === 'kewajiban') cum -= o[a.id] || 0; }); pts.push({ l: BLN[+k.slice(5, 7) - 1] + (k.endsWith('-01') ? ' ' + k.slice(2, 4) : ''), v: cum }); });
+  return pts.slice(-13);
+}
+function vBeranda() {
+  const bal = E.saldo(R), aset = E.jumlahTipe(R, bal, 'aset'), kew = E.jumlahTipe(R, bal, 'kewajiban');
+  const hp = E.hargaPasar(R), adj = hp.reduce((s, r) => s + r.upnl, 0), nw = aset - kew + adj;
+  const k = today().slice(0, 7), cur = ioBulan(k), prev = ioBulan(addMonth(k, -1));
+  const kas = bayarAkun().map(a => [a, bal[a.id] || 0]).sort((a, b) => b[1] - a[1]);
+  const totKas = kas.reduce((s, x) => s + x[1], 0);
+  const o = ARUS[k] || {};
+  const beban = byTipe('beban').map(a => [a, o[a.id] || 0]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  const maxB = Math.max(1, ...beban.map(x => Math.max(x[1], budgetBln(x[0]))));
+  const totBud = byTipe('beban').reduce((s, a) => s + budgetBln(a), 0);
+  const last = R.ledger.slice(-6).reverse();
+  const m0 = (ST.setelan.mulai || k).slice(0, 7), bln6 = []; for (let i = 5; i >= 0; i--) { const m = addMonth(k, -i); if (m >= m0) bln6.push(m); }
+  const io6 = bln6.map(m => [m, ioBulan(m)]), max6 = Math.max(1, ...io6.map(x => Math.max(x[1].i, x[1].x)));
+  const lb = ls.get('cadangan', null), umur = lb ? E.days(lb, today()) : null;
+  const ingat = ST.mode === 'perangkat' && ST.trx.length && (umur == null || umur >= 7) ? '<div class="warn">⚠ ' + (umur == null ? 'Belum pernah membuat cadangan.' : 'Cadangan terakhir ' + umur + ' hari lalu.') + ' Data hanya ada di perangkat ini. <a href="#pengaturan">Buat cadangan →</a></div>' : '';
+  const warn = ingat + R.warn.slice(0, 5).map(w => '<div class="warn">⚠ ' + esc(w.msg) + '</div>').join('') + kas.filter(x => x[1] < -0.5).map(x => '<div class="warn">⚠ Saldo ' + esc(x[0].nama) + ' minus (' + rp(x[1]) + '). Periksa saldo awal atau transaksi.</div>').join('');
+  return '<div class="grid">'
+    + '<section class="card c7"><div class="lbl">Kekayaan bersih per hari ini</div><div class="big">' + rp(nw) + '</div>'
+    + '<div class="lbl" style="margin-top:4px">Nilai buku ' + rp(aset - kew) + (Math.abs(adj) > 0.5 ? ' · selisih harga pasar <span class="' + cls(adj) + '">' + rps(adj) + '</span>' : '') + '</div>'
+    + '<div class="fig tall" data-ch="nw" style="margin-top:12px"></div><div class="lbl">Kekayaan bersih akhir bulan, nilai buku (harga beli investasi)</div></section>'
+    + '<section class="card c5"><h3>' + ymLabel(k) + '</h3><div class="kpis">'
+    + '<div class="kpi"><span class="lbl">Pemasukan</span><b class="pos">' + rp(cur.i) + '</b><span class="lbl">bln lalu ' + ringkas(prev.i) + '</span></div>'
+    + '<div class="kpi"><span class="lbl">Pengeluaran</span><b class="neg">' + rp(cur.x) + '</b><span class="lbl">bln lalu ' + ringkas(prev.x) + '</span></div>'
+    + '<div class="kpi"><span class="lbl">Selisih</span><b class="' + cls(cur.s) + '">' + rp(cur.s) + '</b><span class="lbl">bln lalu ' + ringkas(prev.s) + '</span></div>'
+    + '<div class="kpi"><span class="lbl">Sisa budget belanja</span><b class="' + cls(totBud - cur.x) + '">' + rp(totBud - cur.x) + '</b><span class="lbl">dari ' + ringkas(totBud) + '</span></div>'
+    + '</div><div style="margin-top:16px">' + io6.map(([m, v]) => '<div class="brow" style="grid-template-columns:3.5em minmax(0,1fr) auto"><div class="lbl">' + BLN[+m.slice(5, 7) - 1] + '</div><div><div class="bar" style="height:7px;margin-bottom:3px"><i style="width:' + (v.i / max6 * 100) + '%"></i></div><div class="bar" style="height:7px"><i class="over" style="width:' + (v.x / max6 * 100) + '%"></i></div></div><div class="r lbl">' + ringkas(v.s) + '</div></div>').join('') + '<div class="lbl">Batang atas: pemasukan · bawah: pengeluaran · kanan: selisih</div></div>'
+    + (warn ? '<div style="margin-top:12px">' + warn + '</div>' : '') + '</section>'
+    + '<section class="card c4"><div class="hd"><h3>Kas &amp; rekening</h3><span class="sp num">' + rp(totKas) + '</span></div>' + kas.map(([a, v]) => '<div class="brow" style="grid-template-columns:minmax(0,1fr) auto"><div>' + esc(a.nama) + '</div><div class="r ' + (v < -0.5 ? 'neg' : '') + '">' + rp(v) + '</div></div>').join('') + '</section>'
+    + '<section class="card c4"><div class="hd"><h3>Pengeluaran ' + BLN[+k.slice(5, 7) - 1] + '</h3><a class="sp lbl" href="#budget">budget →</a></div>' + (beban.length ? beban.slice(0, 9).map(([a, v]) => barBaris(esc(a.nama), v, maxB, budgetBln(a), budgetBln(a) && v > budgetBln(a) ? 'over' : '')).join('') + '<div class="lbl">Garis tegak = budget bulanan</div>' : '<div class="empty">Belum ada pengeluaran bulan ini.</div>') + '</section>'
+    + '<section class="card c4"><div class="hd"><h3>Transaksi terakhir</h3><a class="sp lbl" href="#riwayat">semua →</a></div><div class="list">' + (last.length ? last.map(barisTrx).join('') : '<div class="empty">Belum ada transaksi. Tekan <b>+ Catat</b> untuk mulai.</div>') + '</div></section>'
+    + '</div>';
+}
+
+/* ---------- RIWAYAT ---------- */
+function vRiwayat() {
+  const q = UI.cari.trim().toLowerCase();
+  let rows = R.ledger.slice().reverse().filter(e => {
+    const t = e.t;
+    if (UI.fBulan && !t.tgl.startsWith(UI.fBulan)) return false;
+    if (UI.fJenis && t.jenis !== UI.fJenis) return false;
+    if (UI.fAkun && !e.L.some(l => l.a === UI.fAkun)) return false;
+    if (q) { const d = desk(e); if (!(d.judul + ' ' + d.sub + ' ' + (t.ket || '') + ' ' + t.jml).toLowerCase().includes(q)) return false; }
+    return true;
+  });
+  const total = rows.length, keluar = rows.filter(e => e.t.jenis === 'keluar').reduce((s, e) => s + e.t.jml, 0), masuk = rows.filter(e => e.t.jenis === 'masuk').reduce((s, e) => s + e.t.jml, 0);
+  rows = rows.slice(0, UI.limit);
+  let html = '', hari = '';
+  rows.forEach(e => {
+    if (e.t.tgl !== hari) { hari = e.t.tgl; const kel = R.ledger.filter(x => x.t.tgl === hari && x.t.jenis === 'keluar').reduce((s, x) => s + x.t.jml, 0); html += '<div class="day"><span>' + tglLabel(hari) + '</span><span>' + (kel ? 'keluar ' + rp(kel) : '') + '</span></div>'; }
+    html += barisTrx(e);
+  });
+  return '<div class="hd"><h2>Riwayat transaksi</h2></div>'
+    + '<div class="tools"><input id="cari" type="search" placeholder="Cari keterangan, akun, jumlah…" value="' + esc(UI.cari) + '" style="flex:2 1 220px">'
+    + '<select id="fBulan" style="flex:1 1 140px"><option value="">Semua bulan</option>' + opts(bulanTersedia().map(m => [m, ymLabel(m)]), UI.fBulan) + '</select>'
+    + '<select id="fJenis" style="flex:1 1 140px">' + opts([['', 'Semua jenis'], ['keluar', 'Pengeluaran'], ['masuk', 'Pemasukan'], ['transfer', 'Transfer'], ['jurnal', 'Jurnal umum'], ['trade', 'Trade']], UI.fJenis) + '</select>'
+    + '<select id="fAkun" style="flex:1 1 180px">' + optAkun(ST.akun, UI.fAkun, 'Semua akun') + '</select></div>'
+    + '<div class="lbl" style="margin-bottom:8px">' + total + ' transaksi · pemasukan <span class="pos">' + rp(masuk) + '</span> · pengeluaran <span class="neg">' + rp(keluar) + '</span></div>'
+    + '<div class="card"><div class="list">' + (html || '<div class="empty">Tidak ada transaksi yang cocok.</div>') + '</div>'
+    + (total > UI.limit ? '<div class="acts"><button class="btn" data-act="more">Tampilkan lebih banyak</button></div>' : '') + '</div>';
+}
+
+/* ---------- BUDGET ---------- */
+function vBudget() {
+  const k = UI.bulan, th = k.slice(0, 4), mode = UI.budMode;
+  const mIdx = +k.slice(5, 7);
+  const real = a => { if (mode === 'bulan') return (ARUS[k] || {})[a.id] || 0; let s = 0; for (let m = 1; m <= mIdx; m++) s += (ARUS[th + '-' + pad(m)] || {})[a.id] || 0; return s; };
+  const bud = a => mode === 'bulan' ? budgetBln(a) : budgetThn(a);
+  const blok = (tipe, judul) => {
+    const list = byTipe(tipe).filter(a => bud(a) || real(a));
+    const g = {}; list.forEach(a => { const n = (a.grup && a.grup[0]) || 'lainnya'; (g[n] = g[n] || []).push(a); });
+    let tb = 0, tr = 0, rows = '';
+    Object.keys(g).forEach(n => {
+      rows += '<tr class="grp"><td colspan="5">' + esc(n) + '</td></tr>';
+      g[n].forEach(a => {
+        const b = bud(a), r = real(a); tb += b; tr += r;
+        const sisa = tipe === 'beban' ? b - r : r - b, over = tipe === 'beban' ? r > b + 0.5 : false;
+        const pace = mode === 'tahun' && b ? b * mIdx / 12 : 0;
+        rows += '<tr class="click" data-akun="' + esc(a.id) + '"><td>' + esc(a.nama) + (a.periode === 'tahunan' ? ' <span class="pill">tahunan</span>' : '') + '</td><td class="r">' + (b ? rp(b) : '<span class="mute">–</span>') + '</td><td class="r">' + rp(r) + '</td><td class="r ' + (b ? cls(sisa) : '') + '">' + (b ? rp(sisa) : '') + '</td><td style="min-width:110px"><div class="bar"><i class="' + (over ? 'over' : '') + '" style="width:' + (b ? Math.min(100, r / b * 100) : r ? 100 : 0) + '%"></i>' + (pace ? '<u style="left:' + (pace / b * 100) + '%"></u>' : '') + '</div></td></tr>';
+      });
+    });
+    const sisaT = tipe === 'beban' ? tb - tr : tr - tb;
+    return '<section class="card c12"><div class="hd"><h3>' + judul + '</h3><span class="sp lbl">Klik baris untuk mengubah budget</span></div><div class="scroll"><table class="stack"><thead><tr><th>Akun</th><th class="r">Budget</th><th class="r">Realisasi</th><th class="r">' + (tipe === 'beban' ? 'Sisa' : 'Selisih') + '</th><th>Pemakaian</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5" class="empty">Belum ada budget.</td></tr>') + '<tr class="sum"><td>Total</td><td class="r">' + rp(tb) + '</td><td class="r">' + rp(tr) + '</td><td class="r ' + cls(sisaT) + '">' + rp(sisaT) + '</td><td></td></tr></tbody></table></div></section>';
+  };
+  return '<div class="hd"><h2>Budget vs realisasi</h2></div><div class="tools">' + seg('budMode', [['bulan', 'Per bulan'], ['tahun', 'Tahun berjalan']], mode)
+    + '<select id="bBulan" style="max-width:200px">' + opts(bulanTersedia().map(m => [m, ymLabel(m)]), k) + '</select></div>'
+    + (mode === 'tahun' ? '<p class="lbl">Januari s.d. ' + ymLabel(k) + '. Budget bulanan ×12. Garis tegak = porsi yang wajar terpakai sampai bulan ini.</p>' : '<p class="lbl">Budget tahunan dibagi 12 untuk perbandingan per bulan, seperti di Excel lama Anda.</p>')
+    + '<div class="grid">' + blok('beban', 'Pengeluaran') + blok('pendapatan', 'Target pemasukan') + '</div>';
+}
+
+/* ---------- LAPORAN ---------- */
+function vLaporan() {
+  const t = UI.lap;
+  let body = '';
+  if (t === 'lr') body = lapLR(); else if (t === 'nrc') body = lapNeraca(); else if (t === 'bb') body = lapBB(); else body = lapKat();
+  return '<div class="hd"><h2>Laporan</h2></div><div class="tools">' + seg('lap', [['lr', 'Laba-rugi'], ['nrc', 'Neraca'], ['kat', 'Per kategori'], ['bb', 'Buku besar']], t) + '</div>' + body;
+}
+function lapLR() {
+  const th = UI.tahun, ms = []; for (let m = 1; m <= 12; m++) ms.push(th + '-' + pad(m));
+  const ths = [...new Set(bulanTersedia().map(m => m.slice(0, 4)))];
+  const blok = tipe => {
+    const list = byTipe(tipe).filter(a => ms.some(m => (ARUS[m] || {})[a.id]));
+    const tot = ms.map(m => list.reduce((s, a) => s + ((ARUS[m] || {})[a.id] || 0), 0));
+    return { rows: list.map(a => { const v = ms.map(m => (ARUS[m] || {})[a.id] || 0); return '<tr><td>' + esc(a.nama) + '</td>' + v.map(x => '<td class="r">' + (x ? nf0.format(Math.round(x)) : '') + '</td>').join('') + '<td class="r"><b>' + nf0.format(Math.round(v.reduce((s, x) => s + x, 0))) + '</b></td></tr>'; }).join(''), tot };
+  };
+  const p = blok('pendapatan'), b = blok('beban');
+  const row = (l, arr, c) => '<tr class="sum"><td>' + l + '</td>' + arr.map(x => '<td class="r ' + (c ? cls(x) : '') + '">' + nf0.format(Math.round(x)) + '</td>').join('') + '<td class="r ' + (c ? cls(arr.reduce((s, x) => s + x, 0)) : '') + '">' + nf0.format(Math.round(arr.reduce((s, x) => s + x, 0))) + '</td></tr>';
+  const head = '<tr><th>Akun</th>' + ms.map(m => '<th class="r">' + BLN[+m.slice(5, 7) - 1] + '</th>').join('') + '<th class="r">Total</th></tr>';
+  return '<div class="tools"><select id="lrTahun" style="max-width:140px">' + opts(ths.map(y => [y, y]), th) + '</select><span class="lbl">Angka dalam rupiah</span></div>'
+    + '<div class="card"><div class="scroll"><table style="min-width:980px"><thead>' + head + '</thead><tbody>'
+    + '<tr class="grp"><td colspan="14">Pendapatan</td></tr>' + p.rows + row('Total pendapatan', p.tot)
+    + '<tr class="grp"><td colspan="14">Beban</td></tr>' + b.rows + row('Total beban', b.tot)
+    + row('Surplus / defisit', p.tot.map((x, i) => x - b.tot[i]), true) + '</tbody></table></div></div>';
+}
+function lapNeraca() {
+  const bal = E.saldo(R, UI.nrcTgl);
+  const blok = tipe => {
+    const g = {}; byTipe(tipe).forEach(a => { if (Math.abs(bal[a.id] || 0) < 0.5) return; const n = (a.grup && a.grup.length) ? a.grup.join(' › ') : tipe; (g[n] = g[n] || []).push(a); });
+    let s = 0, rows = '';
+    Object.keys(g).forEach(n => { const sub = g[n].reduce((t, a) => t + bal[a.id], 0); s += sub; rows += '<tr class="grp"><td>' + esc(n) + '</td><td class="r">' + rp(sub) + '</td></tr>' + g[n].map(a => '<tr class="click" data-bb="' + esc(a.id) + '"><td style="padding-left:20px">' + esc(a.nama) + '</td><td class="r ' + (bal[a.id] < 0 ? 'neg' : '') + '">' + rp(bal[a.id]) + '</td></tr>').join(''); });
+    return { rows, s };
+  };
+  const a = blok('aset'), k = blok('kewajiban'), e = blok('ekuitas');
+  const laba = E.jumlahTipe(R, bal, 'pendapatan') - E.jumlahTipe(R, bal, 'beban');
+  const kanan = k.s + e.s + laba;
+  return '<div class="tools"><label class="lbl" for="nrcTgl">Per tanggal</label><input type="date" id="nrcTgl" value="' + esc(UI.nrcTgl) + '" style="max-width:200px"></div><div class="grid">'
+    + '<section class="card c6"><h3>Aset</h3><table><tbody>' + a.rows + '<tr class="sum"><td>Total aset</td><td class="r">' + rp(a.s) + '</td></tr></tbody></table></section>'
+    + '<section class="card c6"><h3>Kewajiban &amp; ekuitas</h3><table><tbody>' + k.rows + '<tr class="sum"><td>Total kewajiban</td><td class="r">' + rp(k.s) + '</td></tr>' + e.rows
+    + '<tr><td>Laba ditahan sejak mulai pencatatan</td><td class="r ' + cls(laba) + '">' + rp(laba) + '</td></tr><tr class="sum"><td>Total kewajiban + ekuitas</td><td class="r">' + rp(kanan) + '</td></tr></tbody></table>'
+    + '<p class="' + (Math.abs(a.s - kanan) < 1 ? 'lbl' : 'neg') + '">' + (Math.abs(a.s - kanan) < 1 ? '✓ Neraca seimbang.' : 'Neraca selisih ' + rp(a.s - kanan) + '. Ada transaksi dengan akun yang tidak dikenal.') + ' Modal pemilik dihitung otomatis dari saldo awal.</p></section></div>';
+}
+function lapKat() {
+  const k = UI.kat, o = ARUS[k] || {};
+  const g = {}; byTipe('beban').forEach(a => { const v = o[a.id] || 0; if (!v) return; const n = (a.grup && a.grup[0]) || a.nama; (g[n] = g[n] || { v: 0, a: [] }); g[n].v += v; g[n].a.push([a, v]); });
+  const arr = Object.entries(g).sort((x, y) => y[1].v - x[1].v), tot = arr.reduce((s, x) => s + x[1].v, 0), max = Math.max(1, ...arr.map(x => x[1].v));
+  return '<div class="tools"><select id="katBulan" style="max-width:200px">' + opts(bulanTersedia().map(m => [m, ymLabel(m)]), k) + '</select><span class="lbl">Total pengeluaran ' + rp(tot) + '</span></div>'
+    + '<div class="card">' + (arr.length ? arr.map(([n, x]) => '<details><summary>' + barBaris(esc(n) + ' <span class="lbl">' + pct(x.v / tot) + '</span>', x.v, max) + '</summary><div style="padding-left:16px">' + x.a.sort((p, q) => q[1] - p[1]).map(([a, v]) => barBaris(esc(a.nama), v, max)).join('') + '</div></details>').join('') : '<div class="empty">Tidak ada pengeluaran di bulan ini.</div>') + '</div>';
+}
+function lapBB() {
+  const id = UI.bb, a = A(id);
+  if (!a) return '<div class="empty">Pilih akun.</div>';
+  const s = E.sgn(a.tipe);
+  let run = E.saldoAwal(a, ST.akun), rows = [];
+  R.ledger.forEach(e => e.L.forEach(l => { if (l.a !== id) return; const v = s * ((l.d || 0) - (l.k || 0)); run += v; rows.push({ e, l, v, run }); }));
+  const fb = UI.bbBulan, list = (fb ? rows.filter(r => r.e.t.tgl.startsWith(fb)) : rows).slice().reverse().slice(0, 400);
+  return '<div class="tools"><select id="bbAkun" style="flex:2 1 220px">' + optAkun(ST.akun, id) + '</select><select id="bbBulan" style="flex:1 1 150px"><option value="">Semua bulan</option>' + opts(bulanTersedia().map(m => [m, ymLabel(m)]), fb) + '</select></div>'
+    + '<div class="card"><div class="hd"><h3>' + esc(a.nama) + '</h3><span class="sp">Saldo akhir <b class="num">' + rp(run) + '</b></span></div><div class="scroll"><table class="stack"><thead><tr><th>Tanggal</th><th>Keterangan</th><th class="r">Debit</th><th class="r">Kredit</th><th class="r">Saldo</th></tr></thead><tbody>'
+    + list.map(r => { const d = desk(r.e); return '<tr class="click" data-edit="' + esc(r.e.t.id) + '"><td class="num">' + tglLabel(r.e.t.tgl) + '</td><td>' + esc(d.judul) + (r.e.t.ket ? ' · ' + esc(r.e.t.ket) : '') + '</td><td class="r">' + (r.l.d ? rp(r.l.d) : '') + '</td><td class="r">' + (r.l.k ? rp(r.l.k) : '') + '</td><td class="r">' + rp(r.run) + '</td></tr>'; }).join('')
+    + '<tr><td></td><td class="mute">Saldo awal</td><td></td><td></td><td class="r">' + rp(E.saldoAwal(a, ST.akun)) + '</td></tr></tbody></table></div></div>';
+}
+
+/* ---------- INVESTASI ---------- */
+function vInvestasi() {
+  const t = UI.inv;
+  const body = t === 'portofolio' ? invPorto() : t === 'trade' ? invTrade() : t === 'rencana' ? invRencana() : invStat();
+  return '<div class="hd"><h2>Investasi &amp; trading</h2><span class="sp"></span><button class="btn pri sm" data-act="trade">+ Catat trade</button></div><div class="tools">' + seg('inv', [['portofolio', 'Portofolio'], ['trade', 'Jurnal trade'], ['rencana', 'Rencana trade'], ['statistik', 'Statistik']], t) + '</div>' + body;
+}
+function invPorto() {
+  const hp = E.hargaPasar(R), open = hp.filter(r => r.p.qty > 0), closed = hp.filter(r => r.p.qty === 0);
+  const tot = open.reduce((s, r) => s + r.nilai, 0), modal = open.reduce((s, r) => s + r.p.cost, 0), upnl = open.reduce((s, r) => s + r.upnl, 0);
+  const real = hp.reduce((s, r) => s + r.p.real, 0), div = hp.reduce((s, r) => s + r.p.div, 0);
+  const perK = {}; open.forEach(r => { perK[r.x.kelas] = (perK[r.x.kelas] || 0) + r.nilai; });
+  const bal = E.saldo(R);
+  const dana = [...new Set(Object.values(E.KELAS).map(k => k.dana))].filter(id => A(id) && Math.abs(bal[id] || 0) > 0.5);
+  const tanpaHarga = open.filter(r => !r.adaHarga).length;
+  return '<div class="kpis" style="margin-bottom:16px">'
+    + '<div class="kpi"><span class="lbl">Nilai pasar portofolio</span><b>' + rp(tot) + '</b></div>'
+    + '<div class="kpi"><span class="lbl">Modal (harga beli + fee)</span><b>' + rp(modal) + '</b></div>'
+    + '<div class="kpi"><span class="lbl">Untung/rugi belum terealisasi</span><b class="' + cls(upnl) + '">' + rps(upnl) + '</b><span class="lbl">' + (modal ? pct(upnl / modal) : '') + '</span></div>'
+    + '<div class="kpi"><span class="lbl">Terealisasi (semua waktu)</span><b class="' + cls(real) + '">' + rps(real) + '</b></div>'
+    + '<div class="kpi"><span class="lbl">Dividen + bunga/kupon</span><b class="pos">' + rp(div) + '</b></div></div>'
+    + '<section class="card"><div class="hd"><h3>Posisi terbuka</h3><span class="sp"></span>' + (open.length ? '<button class="btn sm' + (UI.hargaEdit ? ' pri' : '') + '" data-act="harga">' + (UI.hargaEdit ? 'Simpan harga' : 'Perbarui harga') + '</button>' : '') + '</div>'
+    + (tanpaHarga ? '<p class="hint" style="margin:0 0 8px">' + tanpaHarga + ' posisi belum punya harga terkini, jadi dinilai pada harga beli.</p>' : '')
+    + (open.length ? '<div class="scroll"><table class="stack"><thead><tr><th>Kode</th><th class="r">Jumlah</th><th class="r">Harga rata²</th><th class="r">Harga terkini</th><th class="r">Nilai pasar</th><th class="r">U/R</th><th class="r">Alokasi</th></tr></thead><tbody>'
+      + open.sort((a, b) => b.nilai - a.nilai).map(r => '<tr><td><b>' + esc(r.x.kode) + '</b> <span class="pill">' + esc(r.K.nama) + '</span>' + (r.x.jatuhTempo ? '<div class="lbl">jatuh tempo ' + tglLabel(r.x.jatuhTempo) + (r.x.kupon ? ' · ' + num(r.x.kupon) + '%' : '') + '</div>' : '') + '</td><td class="r">' + num(r.p.qty, 6) + ' ' + r.K.sat + '</td><td class="r">' + num(r.avg, 2) + '</td><td class="r">'
+        + (UI.hargaEdit ? '<input class="hrg" data-id="' + esc(r.x.id) + '" inputmode="decimal" value="' + esc(r.x.harga == null ? '' : r.x.harga) + '" style="max-width:130px;text-align:right">' : (r.adaHarga ? num(r.x.harga, 4) + '<div class="lbl">' + esc(tglLabel(r.x.tglHarga)) + '</div>' : '<span class="mute">–</span>'))
+        + '</td><td class="r">' + rp(r.nilai) + '</td><td class="r ' + cls(r.upnl) + '">' + (r.adaHarga ? rps(r.upnl) + '<div class="lbl">' + pct(r.p.cost ? r.upnl / r.p.cost : 0) + '</div>' : '') + '</td><td class="r">' + (tot ? pct(r.nilai / tot) : '') + '</td></tr>').join('')
+      + '</tbody></table></div>' : '<div class="empty">Belum ada posisi. Catat posisi yang sudah Anda miliki sebagai <b>Beli</b> dengan sumber dana akun broker. Saldo akun broker Anda sekarang sudah termasuk nilai sahamnya.</div>')
+    + '</section><div class="grid" style="margin-top:16px">'
+    + '<section class="card c6"><h3>Alokasi per kelas aset</h3>' + (tot ? Object.entries(perK).sort((a, b) => b[1] - a[1]).map(([k, v]) => barBaris(esc(E.KELAS[k].nama) + ' <span class="lbl">' + pct(v / tot) + '</span>', v, tot)).join('') : '<div class="empty">–</div>')
+    + (dana.length ? '<h3 style="margin-top:16px">Kas di akun broker/dana</h3>' + dana.map(id => '<div class="brow" style="grid-template-columns:minmax(0,1fr) auto"><div>' + esc(nama(id)) + '</div><div class="r">' + rp(bal[id]) + '</div></div>').join('') : '') + '</section>'
+    + '<section class="card c6"><h3>Posisi tertutup</h3>' + (closed.length ? '<table><thead><tr><th>Kode</th><th class="r">Terealisasi</th><th class="r">Dividen/bunga</th></tr></thead><tbody>' + closed.map(r => '<tr><td>' + esc(r.x.kode) + '</td><td class="r ' + cls(r.p.real) + '">' + rps(r.p.real) + '</td><td class="r">' + rp(r.p.div) + '</td></tr>').join('') + '</tbody></table>' : '<div class="empty">Belum ada.</div>') + '</section></div>';
+}
+function invTrade() {
+  const list = R.ledger.filter(e => e.t.jenis === 'trade').reverse();
+  return '<div class="card">' + (list.length ? '<div class="scroll"><table class="stack"><thead><tr><th>Tanggal</th><th>Trade</th><th class="r">Jumlah</th><th class="r">Harga</th><th class="r">Fee</th><th class="r">Nilai</th><th class="r">P/L</th></tr></thead><tbody>'
+    + list.map(e => { const t = e.t, x = R.S[t.aset], K = x ? E.KELAS[x.kelas] : E.KELAS.saham, pl = (rc => rc ? ST.rencana.find(p => p.id === rc) : null)(t.rencana);
+      return '<tr class="click" data-edit="' + esc(t.id) + '"><td class="num">' + tglLabel(t.tgl) + '</td><td><span class="pill ' + (t.sisi === 'beli' ? '' : t.sisi === 'jual' ? 'c' : 't') + '">' + esc(t.sisi) + '</span> <b>' + esc(x ? x.kode : '?') + '</b>' + (pl ? '<div class="lbl">rencana: ' + esc(pl.strategi || pl.kode) + '</div>' : '') + (t.ket ? '<div class="lbl">' + esc(t.ket) + '</div>' : '') + '</td><td class="r">' + (t.qty ? num(t.qty, 6) + ' ' + K.sat : '') + '</td><td class="r">' + (t.harga ? num(t.harga, 4) : '') + '</td><td class="r">' + (t.fee ? rp(t.fee) : '') + '</td><td class="r">' + rp(e.info ? (e.info.nilai != null ? e.info.nilai : e.info.net) : 0) + '</td><td class="r ' + (e.info && e.info.pnl != null ? cls(e.info.pnl) : '') + '">' + (e.info && e.info.pnl != null ? rps(e.info.pnl) + '<div class="lbl">' + pct(e.info.ret) + '</div>' : '') + '</td></tr>'; }).join('')
+    + '</tbody></table></div>' : '<div class="empty">Belum ada trade. Tekan <b>+ Catat trade</b>.</div>') + '</div>';
+}
+function planPnl(p) { return R.sells.filter(s => s.rencana === p.id); }
+function invRencana() {
+  const st = ['rencana', 'aktif', 'selesai', 'batal'], lbl = { rencana: 'Rencana', aktif: 'Aktif', selesai: 'Selesai', batal: 'Batal' };
+  const list = ST.rencana.slice().sort((a, b) => st.indexOf(a.status) - st.indexOf(b.status) || (b.tgl || '').localeCompare(a.tgl || ''));
+  const kartu = p => {
+    const rr = p.entry && p.stop && p.target && p.entry !== p.stop ? (p.target - p.entry) / (p.entry - p.stop) : null;
+    const K = E.KELAS[p.kelas] || E.KELAS.saham, risk = p.entry && p.stop && p.qty ? (p.entry - p.stop) * p.qty * K.mult : null;
+    const ss = planPnl(p), real = ss.reduce((s, x) => s + x.pnl, 0);
+    const trades = R.ledger.filter(e => e.t.rencana === p.id);
+    return '<div class="plan"><div class="hd" style="margin:0"><h3>' + esc(p.kode) + '</h3><span class="pill ' + (p.status === 'aktif' ? 't' : p.status === 'selesai' ? '' : '') + '">' + lbl[p.status || 'rencana'] + '</span><span class="lbl">' + esc(p.strategi || '') + ' · ' + tglLabel(p.tgl) + '</span><span class="sp"></span><button class="btn sm" data-plan="' + esc(p.id) + '">Ubah' + (p.status === 'aktif' ? ' / review' : '') + '</button></div>'
+      + '<div class="meta"><span>Entry <b class="num">' + (p.entry ? num(p.entry, 4) : '–') + '</b></span><span>Target <b class="num pos">' + (p.target ? num(p.target, 4) : '–') + '</b></span><span>Stop <b class="num neg">' + (p.stop ? num(p.stop, 4) : '–') + '</b></span>'
+      + (rr != null ? '<span>R:R <b>1 : ' + num(rr, 2) + '</b></span>' : '') + (risk != null ? '<span>Risiko <b class="num neg">' + rp(risk) + '</b></span>' : '') + (p.emosi ? '<span>Emosi: <b>' + esc(p.emosi) + '</b></span>' : '') + (ss.length ? '<span>Hasil <b class="num ' + cls(real) + '">' + rps(real) + '</b></span>' : '') + '</div>'
+      + (p.alasan ? '<div class="note"><b>Alasan:</b> ' + esc(p.alasan) + '</div>' : '')
+      + (trades.length ? '<div class="lbl" style="margin-top:8px">Trade terkait: ' + trades.map(e => esc(e.t.sisi + ' ' + num(e.t.qty, 6) + ' @ ' + num(e.t.harga, 4) + ' (' + tglLabel(e.t.tgl) + ')')).join('; ') + '</div>' : '')
+      + (p.review ? '<div class="note"><b>Review' + (p.disiplin ? ' · disiplin ' + '★'.repeat(p.disiplin) : '') + (p.ikut ? ' · ' + (p.ikut === 'ya' ? 'sesuai rencana' : 'tidak sesuai rencana') : '') + ':</b> ' + esc(p.review) + '</div>' : '') + '</div>';
+  };
+  return '<div class="tools"><button class="btn pri" data-act="plan">+ Rencana baru</button><span class="lbl">Tulis rencana sebelum masuk, lalu hubungkan trade-nya dan isi review setelah keluar.</span></div>'
+    + (list.length ? list.map(kartu).join('') : '<div class="card empty">Belum ada rencana trade.</div>');
+}
+function invStat() {
+  const th = UI.statTahun, sells = th ? R.sells.filter(s => s.tgl.startsWith(th)) : R.sells, S = E.statistik(sells);
+  const ths = [...new Set(R.sells.map(s => s.tgl.slice(0, 4)))].sort().reverse();
+  const grp = f => { const g = {}; sells.forEach(s => { const k = f(s) || '(tanpa rencana)'; (g[k] = g[k] || []).push(s); }); return Object.entries(g).map(([k, a]) => [k, E.statistik(a)]).sort((a, b) => b[1].total - a[1].total); };
+  const plan = id => ST.rencana.find(p => p.id === id);
+  const tbl = (judul, rows) => '<section class="card c6"><h3>' + judul + '</h3>' + (rows.length ? '<table><thead><tr><th></th><th class="r">Trade</th><th class="r">Win rate</th><th class="r">P/L</th></tr></thead><tbody>' + rows.map(([k, s]) => '<tr><td>' + esc(k) + '</td><td class="r">' + s.n + '</td><td class="r">' + pct(s.winRate) + '</td><td class="r ' + cls(s.total) + '">' + rps(s.total) + '</td></tr>').join('') + '</tbody></table>' : '<div class="empty">–</div>') + '</section>';
+  const top = sells.slice().sort((a, b) => b.pnl - a.pnl);
+  return '<div class="tools"><select id="statTahun" style="max-width:180px"><option value="">Semua waktu</option>' + opts(ths.map(y => [y, y]), th) + '</select><span class="lbl">Dihitung dari setiap penjualan (jual sebagian juga dihitung satu trade).</span></div>'
+    + (S.n ? '<div class="kpis" style="margin-bottom:16px">'
+      + '<div class="kpi"><span class="lbl">Total P/L terealisasi</span><b class="' + cls(S.total) + '">' + rps(S.total) + '</b><span class="lbl">' + S.n + ' trade</span></div>'
+      + '<div class="kpi"><span class="lbl">Win rate</span><b>' + pct(S.winRate) + '</b><span class="lbl">' + S.menang + ' menang · ' + S.kalah + ' kalah</span></div>'
+      + '<div class="kpi"><span class="lbl">Rata² untung</span><b class="pos">' + rp(S.avgWin) + '</b><span class="lbl">' + pct(S.avgWinPct) + '</span></div>'
+      + '<div class="kpi"><span class="lbl">Rata² rugi</span><b class="neg">' + rp(S.avgLoss) + '</b><span class="lbl">' + pct(S.avgLossPct) + '</span></div>'
+      + '<div class="kpi"><span class="lbl">Expectancy per trade</span><b class="' + cls(S.expectancy) + '">' + rps(S.expectancy) + '</b></div>'
+      + '<div class="kpi"><span class="lbl">Profit factor</span><b>' + (isFinite(S.profitFactor) ? num(S.profitFactor, 2) : '∞') + '</b></div>'
+      + '<div class="kpi"><span class="lbl">Max drawdown</span><b class="neg">' + rp(S.maxDD) + '</b></div>'
+      + '<div class="kpi"><span class="lbl">Rata² lama pegang</span><b>' + (S.avgHari != null ? num(S.avgHari, 0) + ' hari' : '–') + '</b></div></div>'
+      + '<div class="grid"><section class="card c12"><h3>Kurva P/L terealisasi kumulatif</h3><div class="fig" data-ch="eq"></div></section>'
+      + tbl('Per strategi', grp(s => (plan(s.rencana) || {}).strategi)) + tbl('Per emosi saat masuk', grp(s => (plan(s.rencana) || {}).emosi)) + tbl('Per aset', grp(s => s.kode))
+      + '<section class="card c6"><h3>Terbaik &amp; terburuk</h3><table><tbody>' + top.slice(0, 3).concat(top.length > 3 ? top.slice(-3) : []).map(s => '<tr><td>' + esc(s.kode) + ' <span class="lbl">' + tglLabel(s.tgl) + '</span></td><td class="r ' + cls(s.pnl) + '">' + rps(s.pnl) + '</td><td class="r lbl">' + pct(s.ret) + '</td></tr>').join('') + '</tbody></table></section></div>'
+      : '<div class="card empty">Statistik muncul setelah ada trade <b>jual</b>.</div>');
+}
+
+/* ---------- PENGATURAN ---------- */
+function vPengaturan() {
+  const tipe = ['aset', 'kewajiban', 'ekuitas', 'pendapatan', 'beban'];
+  const dipakai = new Set(); R.ledger.forEach(e => e.L.forEach(l => dipakai.add(l.a)));
+  return '<div class="hd"><h2>Pengaturan</h2></div><div class="grid">'
+    + '<section class="card c12"><div class="hd"><h3>Bagan akun</h3><span class="sp"></span><button class="btn sm pri" data-act="akunBaru">+ Akun</button></div><p class="hint" style="margin:0 0 8px">Saldo awal berlaku per tanggal mulai pencatatan. Modal pemilik dihitung otomatis supaya neraca seimbang. Klik baris untuk mengubah.</p><div class="scroll"><table class="stack"><thead><tr><th>Akun</th><th>Kelompok</th><th class="r">Saldo awal</th><th class="r">Budget</th><th>Catatan</th></tr></thead><tbody>'
+    + tipe.map(t => '<tr class="grp"><td colspan="5">' + t + '</td></tr>' + byTipe(t).map(a => '<tr class="click" data-akun="' + esc(a.id) + '"><td>' + esc(a.nama) + '</td><td class="lbl">' + esc((a.grup || []).join(' › ')) + '</td><td class="r">' + (t === 'pendapatan' || t === 'beban' ? '' : rp(E.saldoAwal(a, ST.akun))) + '</td><td class="r">' + (a.budget ? rp(a.budget) + ' <span class="lbl">' + esc(a.periode) + '</span>' : '') + '</td><td>' + (a.bayar ? '<span class="pill t">sumber bayar</span> ' : '') + (a.auto ? '<span class="pill">otomatis</span> ' : '') + (dipakai.has(a.id) ? '' : '<span class="pill">belum dipakai</span>') + '</td></tr>').join('')).join('')
+    + '</tbody></table></div></section>'
+    + '<section class="card c6"><h3>Tanggal mulai pencatatan</h3><p class="lbl">Saldo awal semua akun dianggap per awal tanggal ini.</p><div class="tools"><input type="date" id="mulai" value="' + esc(ST.setelan.mulai || '') + '" style="max-width:200px"><button class="btn" data-act="simpanMulai">Simpan</button></div></section>'
+    + '<section class="card c6"><h3>Ekspor &amp; cadangan</h3><div class="acts"><button class="btn" data-act="csv">Ekspor jurnal (CSV)</button><button class="btn" data-act="json">Cadangan lengkap (JSON)</button><label class="btn">Pulihkan dari JSON<input type="file" id="impor" accept=".json,application/json" hidden></label></div><p class="lbl">CSV bisa dibuka di Excel: satu baris per debit/kredit.' + (ST.mode === 'perangkat' ? ' Data hanya tersimpan di perangkat ini: buat cadangan JSON rutin, simpan ke Google Drive/laptop, dan pakai file itu untuk memindahkan data ke perangkat lain. Cadangan terakhir: ' + (ls.get('cadangan', null) ? tglLabel(ls.get('cadangan')) : 'belum pernah') + '.' : '') + '</p></section>'
+    + '</div>';
+}
+function formAkun(id) {
+  const a = id ? Object.assign({}, A(id)) : { id: '', nama: '', tipe: 'beban', grup: [], saldo: 0 };
+  const dipakai = id && R.ledger.some(e => e.L.some(l => l.a === id));
+  openSheet('<form id="fa"><div class="hd"><h2>' + (id ? 'Ubah akun' : 'Akun baru') + '</h2><button type="button" class="x" data-x>×</button></div>'
+    + '<label class="f"><span>Nama akun</span><input name="nama" required value="' + esc(a.nama) + '"></label>'
+    + '<div class="f2"><label class="f"><span>Tipe</span><select name="tipe"' + (a.auto ? ' disabled' : '') + '>' + opts([['aset', 'Aset'], ['kewajiban', 'Kewajiban'], ['ekuitas', 'Ekuitas'], ['pendapatan', 'Pendapatan'], ['beban', 'Beban']], a.tipe) + '</select></label>'
+    + '<label class="f"><span>Kelompok (pisahkan dengan &gt;)</span><input name="grup" value="' + esc((a.grup || []).join(' > ')) + '" placeholder="kebutuhan pokok > transportasi"></label></div>'
+    + (a.auto ? '<p class="hint">Saldo awal modal dihitung otomatis.</p>' : '<label class="f" id="fSaldo"><span>Saldo awal (aset/kewajiban/ekuitas)</span><input name="saldo" inputmode="decimal" value="' + esc(a.saldo || 0) + '"></label>')
+    + '<div class="f2"><label class="f"><span>Budget</span><input name="budget" inputmode="decimal" value="' + esc(a.budget || '') + '" placeholder="kosong = tanpa budget"></label><label class="f"><span>Periode budget</span><select name="periode">' + opts([['bulanan', 'Bulanan'], ['tahunan', 'Tahunan']], a.periode || 'bulanan') + '</select></label></div>'
+    + '<label class="f" style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="bayar" style="width:auto;min-height:0"' + (a.bayar ? ' checked' : '') + '> Bisa dipakai sebagai sumber/tujuan uang (kas, rekening, e-wallet, broker)</label>'
+    + '<div class="err" id="err"></div><div class="acts">' + (id && !a.auto ? '<button type="button" class="btn del" id="hapus"' + (dipakai ? ' disabled title="Sudah dipakai transaksi"' : '') + '>Hapus</button>' : '') + '<span class="sp"></span><button type="button" class="btn" data-x>Batal</button><button class="btn pri">Simpan</button></div>'
+    + (dipakai ? '<p class="hint" style="margin-top:8px">Akun sudah dipakai transaksi, jadi tidak bisa dihapus.</p>' : '') + '</form>', s => {
+    const f = s.querySelector('#fa');
+    f.onsubmit = ev => {
+      ev.preventDefault(); const d = new FormData(f);
+      const n = String(d.get('nama')).trim(); if (!n) return;
+      const baru = Object.assign({}, a, { nama: n, tipe: a.auto ? a.tipe : d.get('tipe'), grup: String(d.get('grup') || '').split('>').map(x => x.trim()).filter(Boolean), bayar: !!d.get('bayar') });
+      if (!a.auto) { const sv = E.parseJml(d.get('saldo') || '0'); if (isNaN(sv)) { s.querySelector('#err').textContent = 'Saldo awal tidak valid'; return; } baru.saldo = sv; }
+      const bv = String(d.get('budget') || '').trim() ? E.parseJml(d.get('budget')) : 0; if (isNaN(bv)) { s.querySelector('#err').textContent = 'Budget tidak valid'; return; }
+      if (bv) { baru.budget = bv; baru.periode = d.get('periode'); } else { delete baru.budget; delete baru.periode; }
+      if (!baru.bayar) delete baru.bayar;
+      let list = ST.akun.slice();
+      if (id) list = list.map(x => x.id === id ? baru : x);
+      else { let sl = n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'akun'; while (list.some(x => x.id === sl)) sl += '-2'; baru.id = sl; list.push(baru); }
+      simpanAkun(list).then(() => { closeSheet(); toast('Akun disimpan'); });
+    };
+    const h = s.querySelector('#hapus'); if (h) h.onclick = () => konfirmasi('Hapus akun "' + a.nama + '"?', 'Hapus', () => simpanAkun(ST.akun.filter(x => x.id !== id)).then(() => toast('Akun dihapus')));
+  });
+}
+
+/* ---------- FORMULIR TRANSAKSI ---------- */
+function kategoriSering(tipe) {
+  const batas = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10), c = {};
+  ST.trx.forEach(t => { if (t.tgl >= batas && ((tipe === 'beban' && t.jenis === 'keluar') || (tipe === 'pendapatan' && t.jenis === 'masuk'))) c[t.akun] = (c[t.akun] || 0) + 1; });
+  return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]).filter(id => A(id));
+}
+function formTrx(id, jenisAwal, preset) {
+  const t0 = id ? ST.trx.find(x => x.id === id) : null;
+  let jenis = t0 ? t0.jenis : (jenisAwal || 'keluar');
+  let t = Object.assign({ tgl: today(), jml: '', ket: '' }, t0 || preset || {});
+  const sumber = bayarAkun().concat(byTipe('kewajiban'));
+  const semua = ST.akun;
+  const draw = s => {
+    const lastDari = ls.get('dari', (bayarAkun()[0] || {}).id);
+    let body = '';
+    const head = '<div class="hd"><h2>' + (t0 ? 'Ubah transaksi' : 'Catat transaksi') + '</h2><button type="button" class="x" data-x>×</button></div>'
+      + (t0 ? '' : seg('jenis', [['keluar', 'Pengeluaran'], ['masuk', 'Pemasukan'], ['transfer', 'Transfer'], ['trade', 'Trade'], ['jurnal', 'Jurnal umum']], jenis)) + '<div style="height:14px"></div>';
+    const tglJml = (lblJ) => '<div class="f2"><label class="f"><span>Tanggal</span><input type="date" name="tgl" required value="' + esc(t.tgl) + '"></label>' + (lblJ ? '<label class="f"><span>' + lblJ + '</span><input name="jml" inputmode="decimal" autocomplete="off" autofocus value="' + esc(t.jml) + '" placeholder="mis. 27000+20000 atau 27rb"></label>' : '') + '</div>' + (lblJ ? '<div class="hint" id="jmlPrev"></div>' : '');
+    if (jenis === 'keluar' || jenis === 'masuk') {
+      const tp = jenis === 'keluar' ? 'beban' : 'pendapatan', sering = kategoriSering(tp);
+      body = tglJml('Jumlah (Rp)')
+        + '<label class="f"><span>' + (jenis === 'keluar' ? 'Kategori' : 'Sumber pemasukan') + '</span><select name="akun" required>' + optAkun(byTipe(tp), t.akun, '— pilih —') + '</select></label>'
+        + (sering.length ? '<div class="chips">' + sering.map(a => '<button type="button" class="chip" data-kat="' + esc(a) + '">' + esc(nama(a)) + '</button>').join('') + '</div>' : '')
+        + '<label class="f"><span>' + (jenis === 'keluar' ? 'Dibayar dari' : 'Masuk ke') + '</span><select name="kas" required>' + optAkun(sumber, (jenis === 'keluar' ? t.dari : t.ke) || lastDari) + '</select></label>';
+    } else if (jenis === 'transfer') {
+      const pilihan = ST.akun.filter(a => a.tipe === 'aset' || a.tipe === 'kewajiban');
+      body = tglJml('Jumlah (Rp)') + '<div class="f2"><label class="f"><span>Dari</span><select name="dari" required>' + optAkun(pilihan, t.dari || lastDari) + '</select></label><label class="f"><span>Ke</span><select name="ke" required>' + optAkun(pilihan, t.ke, '— pilih —') + '</select></label></div>'
+        + '<label class="f"><span>Biaya admin (opsional, dicatat ke admin/pajak)</span><input name="biaya" inputmode="decimal" value="' + esc(t.biaya || '') + '"></label>';
+    } else if (jenis === 'jurnal') {
+      const baris = (t.baris && t.baris.length ? t.baris : [{ a: '', d: '', k: '' }, { a: '', d: '', k: '' }]);
+      body = tglJml(null) + '<div class="jl lbl"><span>Akun</span><span>Debit</span><span>Kredit</span><span></span></div><div id="jlRows">' + baris.map(b => jlRow(b)).join('') + '</div>'
+        + '<div class="acts" style="margin:0 0 12px"><button type="button" class="btn sm" id="jlAdd">+ Baris</button><span class="sp"></span><span id="jlBal" class="lbl"></span></div>';
+    } else if (jenis === 'trade') body = tglJml(null) + tradeFields(t);
+    body += '<label class="f"><span>Keterangan</span><input name="ket" value="' + esc(t.ket || '') + '" placeholder="opsional"></label>';
+    s.innerHTML = '<form id="ft" novalidate>' + head + body + '<div class="err" id="err"></div><div class="acts">' + (t0 ? '<button type="button" class="btn del" id="hapus">Hapus</button>' : '') + '<span class="sp"></span><button type="button" class="btn" data-x>Batal</button>' + (t0 ? '' : '<button type="button" class="btn" id="lagi">Simpan &amp; catat lagi</button>') + '<button class="btn pri">Simpan</button></div></form>';
+    wire(s);
+  };
+  const jlRow = b => '<div class="jl"><select name="ja">' + optAkun(semua, b.a, '— akun —') + '</select><input name="jd" inputmode="decimal" value="' + esc(b.d || '') + '" placeholder="0"><input name="jk" inputmode="decimal" value="' + esc(b.k || '') + '" placeholder="0"><button type="button" class="x" data-rm style="font-size:20px">×</button></div>';
+  const ambil = f => { const d = new FormData(f); t.tgl = d.get('tgl') || t.tgl; if (d.has('jml')) t.jml = d.get('jml'); if (d.has('ket')) t.ket = d.get('ket'); };
+  const wire = s => {
+    const f = s.querySelector('#ft'), err = s.querySelector('#err');
+    s.querySelectorAll('[data-seg=jenis]').forEach(b => b.onclick = () => { ambil(f); jenis = b.dataset.v; draw(s); });
+    const jm = f.querySelector('[name=jml]'), pv = s.querySelector('#jmlPrev');
+    if (jm && pv) { const up = () => { const v = E.parseJml(jm.value); pv.textContent = jm.value && /[^\d]/.test(jm.value) ? (isNaN(v) ? 'Format tidak dikenali' : '= ' + rp(v)) : ''; }; jm.oninput = up; up(); }
+    s.querySelectorAll('[data-kat]').forEach(b => b.onclick = () => { f.akun.value = b.dataset.kat; });
+    if (jenis === 'jurnal') {
+      const bal = () => { let d = 0, k = 0; s.querySelectorAll('#jlRows .jl').forEach(r => { d += E.parseJml(r.querySelector('[name=jd]').value || '0') || 0; k += E.parseJml(r.querySelector('[name=jk]').value || '0') || 0; }); const x = s.querySelector('#jlBal'); x.textContent = 'Debit ' + rp(d) + ' · Kredit ' + rp(k) + (Math.abs(d - k) > 0.005 ? ' · selisih ' + rp(d - k) : ' ✓'); x.className = Math.abs(d - k) > 0.005 ? 'neg' : 'lbl'; };
+      s.querySelector('#jlRows').addEventListener('input', bal); bal();
+      s.querySelector('#jlAdd').onclick = () => { s.querySelector('#jlRows').insertAdjacentHTML('beforeend', jlRow({})); };
+      s.querySelector('#jlRows').addEventListener('click', e => { if (e.target.closest('[data-rm]') && s.querySelectorAll('#jlRows .jl').length > 2) { e.target.closest('.jl').remove(); bal(); } });
+    }
+    if (jenis === 'trade') wireTrade(s, f, t0);
+    const h = s.querySelector('#hapus'); if (h) h.onclick = () => konfirmasi('Hapus transaksi ini? Tidak bisa dibatalkan.', 'Hapus', () => hapusDoc('trx/' + t0.id).then(() => toast('Transaksi dihapus')));
+    const go = lagi => {
+      err.textContent = '';
+      const d = new FormData(f), o = { tgl: d.get('tgl'), jenis, ket: String(d.get('ket') || '').trim(), dibuat: t0 ? (t0.dibuat || Date.now()) : Date.now() };
+      if (!o.tgl) return err.textContent = 'Tanggal wajib diisi';
+      const jml = () => { const v = E.parseJml(d.get('jml')); if (!(v > 0)) throw 'Jumlah harus lebih dari 0'; return v; };
+      try {
+        if (jenis === 'keluar' || jenis === 'masuk') {
+          o.jml = jml(); o.akun = d.get('akun'); if (!o.akun) throw 'Pilih kategori';
+          if (jenis === 'keluar') o.dari = d.get('kas'); else o.ke = d.get('kas'); ls.set('dari', d.get('kas'));
+        } else if (jenis === 'transfer') {
+          o.jml = jml(); o.dari = d.get('dari'); o.ke = d.get('ke'); if (!o.ke) throw 'Pilih akun tujuan'; if (o.dari === o.ke) throw 'Akun asal dan tujuan sama';
+          const b = String(d.get('biaya') || '').trim(); if (b) { o.biaya = E.parseJml(b); if (isNaN(o.biaya) || o.biaya < 0) throw 'Biaya tidak valid'; }
+        } else if (jenis === 'jurnal') {
+          const ja = d.getAll('ja'), jd = d.getAll('jd'), jk = d.getAll('jk'); o.baris = []; let sd = 0, sk = 0;
+          ja.forEach((a, i) => { const dv = jd[i] ? E.parseJml(jd[i]) : 0, kv = jk[i] ? E.parseJml(jk[i]) : 0; if (isNaN(dv) || isNaN(kv)) throw 'Angka baris ' + (i + 1) + ' tidak valid'; if (!a && (dv || kv)) throw 'Baris ' + (i + 1) + ' belum memilih akun'; if (a && (dv || kv)) { o.baris.push({ a, d: dv, k: kv }); sd += dv; sk += kv; } });
+          if (o.baris.length < 2) throw 'Minimal dua baris'; if (Math.abs(sd - sk) > 0.005) throw 'Debit dan kredit belum seimbang'; o.jml = E.r2(sd);
+        } else if (jenis === 'trade') { return simpanTrade(f, o, t0, lagi, s); }
+      } catch (e) { err.textContent = e; return; }
+      const docId = t0 ? t0.id : newId();
+      simpanDoc('trx/' + docId, o).then(() => { toast('Tersimpan'); if (lagi) { t = { tgl: o.tgl, jml: '', ket: '' }; draw(s); } else closeSheet(); });
+    };
+    f.onsubmit = e => { e.preventDefault(); go(false); };
+    const l = s.querySelector('#lagi'); if (l) l.onclick = () => go(true);
+  };
+  openSheet('', s => draw(s));
+}
+
+function tradeFields(t) {
+  const x = t.aset ? ST.aset.find(a => a.id === t.aset) : null, kelas = x ? x.kelas : (t.kelas || ls.get('kelas', 'saham')), K = E.KELAS[kelas];
+  const sisi = t.sisi || 'beli', isArus = sisi === 'dividen' || sisi === 'bunga';
+  const dana = ST.akun.filter(a => a.bayar || a.tipe === 'ekuitas' || (a.tipe === 'aset' && !Object.values(E.KELAS).some(k => k.akun === a.id)));
+  return seg('sisi', [['beli', 'Beli'], ['jual', 'Jual'], ['dividen', 'Dividen'], ['bunga', 'Bunga/kupon']], sisi) + '<div style="height:12px"></div>'
+    + '<div class="f2"><label class="f"><span>Kelas aset</span><select name="kelas">' + opts(Object.entries(E.KELAS).map(([k, v]) => [k, v.nama]), kelas) + '</select></label>'
+    + '<label class="f"><span>Kode / nama aset</span><input name="kode" list="dlAset" required autocomplete="off" value="' + esc(x ? x.kode : (t.kode || '')) + '" placeholder="mis. BBRI, Emas Pluang, BTC, ORI025"><datalist id="dlAset">' + ST.aset.map(a => '<option value="' + esc(a.kode) + '">' + esc(E.KELAS[a.kelas].nama) + '</option>').join('') + '</datalist></label></div>'
+    + '<div id="posInfo" class="hint"></div>'
+    + (isArus ? '<label class="f"><span>Jumlah diterima bersih (Rp)</span><input name="jml" inputmode="decimal" value="' + esc(t.jml || '') + '"></label>'
+      : '<div class="f3"><label class="f"><span id="qtyLbl">Jumlah (' + K.sat + ')</span><input name="qty" inputmode="decimal" required value="' + esc(t.qty || '') + '"></label><label class="f"><span id="hrgLbl">' + K.hargaLbl + '</span><input name="harga" inputmode="decimal" required value="' + esc(t.harga || '') + '"></label><label class="f"><span>Fee/pajak (Rp)</span><input name="fee" inputmode="decimal" value="' + esc(t.fee || '') + '"></label></div>'
+        + '<div class="chips" id="feeChips"></div>')
+    + '<div class="hint" id="tradePrev"></div>'
+    + '<div class="f2"><label class="f"><span>' + (sisi === 'beli' ? 'Sumber dana' : 'Dana masuk ke') + '</span><select name="kas" required>' + optAkun(dana, t.kas || K.dana) + '</select></label>'
+    + '<label class="f"><span>Rencana trade (opsional)</span><select name="rencana"><option value="">— tanpa rencana —</option>' + ST.rencana.filter(p => p.status !== 'batal' && (p.status !== 'selesai' || p.id === t.rencana)).map(p => '<option value="' + esc(p.id) + '"' + (p.id === t.rencana ? ' selected' : '') + '>' + esc(p.kode + ' · ' + (p.strategi || p.tgl)) + '</option>').join('') + '</select></label></div>'
+    + '<details id="obgDet"' + (kelas === 'obligasi' || kelas === 'deposito' ? ' open' : ' hidden') + '><summary>Detail obligasi/deposito</summary><div class="f2"><label class="f"><span>Jatuh tempo</span><input type="date" name="jt" value="' + esc(x && x.jatuhTempo || '') + '"></label><label class="f"><span>Kupon/bunga per tahun (%)</span><input name="kupon" inputmode="decimal" value="' + esc(x && x.kupon || '') + '"></label></div></details>'
+    + (sisi === 'beli' ? '<p class="hint">Untuk posisi yang sudah Anda punya sebelum mulai mencatat: catat sebagai Beli dengan harga rata-rata dari broker, sumber dana = akun broker (saldonya memang sudah termasuk nilai saham).</p>' : '');
+}
+function cariAset(kode) { const k = String(kode || '').trim().toUpperCase(); return ST.aset.find(a => a.kode.toUpperCase() === k); }
+function wireTrade(s, f, t0) {
+  const sisiBtns = s.querySelectorAll('[data-seg=sisi]');
+  const cur = () => { const on = s.querySelector('[data-seg=sisi].on'); return on ? on.dataset.v : 'beli'; };
+  sisiBtns.forEach(b => b.onclick = () => {
+    const d = new FormData(f), t = { tgl: d.get('tgl'), ket: d.get('ket'), sisi: b.dataset.v, kelas: d.get('kelas'), kode: d.get('kode'), qty: d.get('qty'), harga: d.get('harga'), fee: d.get('fee'), jml: d.get('jml'), rencana: d.get('rencana') };
+    const x = cariAset(t.kode); if (x) t.aset = x.id;
+    const wrap = document.createElement('div'); wrap.innerHTML = tradeFields(t);
+    const start = f.querySelector('[data-seg=sisi]').parentElement; // .seg
+    let n = start; const nodes = []; while (n && !(n.matches && n.matches('label.f') && n.querySelector('[name=ket]'))) { nodes.push(n); n = n.nextElementSibling; }
+    nodes.forEach(x => x.remove()); n.before(...wrap.childNodes); wireTrade(s, f, t0);
+  });
+  const upd = () => {
+    const sisi = cur(), kelas = f.kelas.value, K = E.KELAS[kelas], x = cariAset(f.kode.value);
+    if (x && x.kelas !== kelas) { f.kelas.value = x.kelas; return upd(); }
+    const ql = s.querySelector('#qtyLbl'), hl = s.querySelector('#hrgLbl'); if (ql) ql.textContent = 'Jumlah (' + K.sat + ')'; if (hl) hl.textContent = K.hargaLbl;
+    const od = s.querySelector('#obgDet'); if (od) od.hidden = !(kelas === 'obligasi' || kelas === 'deposito');
+    const p = x && R.pos[x.id], info = s.querySelector('#posInfo');
+    info.textContent = p && p.qty > 0 ? 'Posisi saat ini: ' + num(p.qty, 6) + ' ' + K.sat + ' · harga rata² ' + num(p.cost / (p.qty * K.mult), 2) + ' · modal ' + rp(p.cost) : x ? 'Tidak ada posisi terbuka.' : (f.kode.value ? 'Aset baru, akan ditambahkan ke daftar.' : '');
+    const pv = s.querySelector('#tradePrev'), fc = s.querySelector('#feeChips');
+    if (f.qty) {
+      const q = E.parseQty(f.qty.value), h = E.parseJml(f.harga.value), fee = E.parseJml(f.fee.value || '0') || 0;
+      if (q > 0 && h > 0) {
+        const g = q * h * K.mult;
+        let t = 'Nilai ' + rp(g) + (sisi === 'beli' ? ' · total keluar ' + rp(g + fee) : ' · diterima ' + rp(g - fee));
+        if (sisi === 'jual' && p && p.qty > 0) { if (q > p.qty + 1e-9) t += ' · ⚠ melebihi posisi'; else { const pl = g - fee - p.cost / p.qty * q; t += ' · estimasi P/L ' + rps(pl); } }
+        pv.textContent = t;
+        if (fc) fc.innerHTML = kelas === 'saham' ? [['0.15', 'beli'], ['0.25', 'jual']].filter(z => z[1] === sisi).map(([r]) => '<button type="button" class="chip" data-fee="' + Math.round(g * r / 100) + '">fee ' + r.replace('.', ',') + '% = ' + rp(g * r / 100) + '</button>').join('') : '';
+      } else { pv.textContent = ''; if (fc) fc.innerHTML = ''; }
+    }
+  };
+  f.addEventListener('input', e => { if (['kode', 'qty', 'harga', 'fee', 'kelas'].includes(e.target.name)) upd(); });
+  f.kelas.onchange = () => { ls.set('kelas', f.kelas.value); const K = E.KELAS[f.kelas.value]; if (f.kas && !t0) { const o = [...f.kas.options].find(o => o.value === K.dana); if (o) f.kas.value = K.dana; } upd(); };
+  s.addEventListener('click', e => { const b = e.target.closest('[data-fee]'); if (b) { f.fee.value = b.dataset.fee; upd(); } });
+  upd();
+}
+async function simpanTrade(f, o, t0, lagi, s) {
+  const d = new FormData(f), err = s.querySelector('#err'), sisi = (s.querySelector('[data-seg=sisi].on') || {}).dataset.v || 'beli';
+  const kode = String(d.get('kode') || '').trim(); if (!kode) return err.textContent = 'Isi kode aset';
+  const kelas = d.get('kelas');
+  let x = cariAset(kode), daftar = ST.aset.slice(), ubahAset = false;
+  if (!x) { let id = kode.toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ASET'; while (daftar.some(a => a.id === id)) id += '-2'; x = { id, kode: kode.toUpperCase().length <= 8 ? kode.toUpperCase() : kode, kelas }; daftar.push(x); ubahAset = true; }
+  if (kelas === 'obligasi' || kelas === 'deposito') { const jt = d.get('jt') || '', kp = E.parseQty(d.get('kupon')); if (jt !== (x.jatuhTempo || '') || (isFinite(kp) && kp !== x.kupon)) { x = Object.assign({}, x, { jatuhTempo: jt || undefined, kupon: isFinite(kp) ? kp : undefined }); daftar = daftar.map(a => a.id === x.id ? x : a); ubahAset = true; } }
+  Object.assign(o, { aset: x.id, sisi, kas: d.get('kas') });
+  const rc = d.get('rencana'); if (rc) o.rencana = rc;
+  if (sisi === 'dividen' || sisi === 'bunga') { o.jml = E.parseJml(d.get('jml')); if (!(o.jml > 0)) return err.textContent = 'Jumlah harus lebih dari 0'; }
+  else {
+    o.qty = E.parseQty(d.get('qty')); o.harga = E.parseJml(d.get('harga')); o.fee = d.get('fee') ? E.parseJml(d.get('fee')) : 0;
+    if (!(o.qty > 0)) return err.textContent = 'Jumlah harus lebih dari 0'; if (!(o.harga > 0)) return err.textContent = 'Harga harus lebih dari 0'; if (isNaN(o.fee) || o.fee < 0) return err.textContent = 'Fee tidak valid';
+    o.jml = E.r2(o.qty * o.harga * E.KELAS[kelas].mult);
+    if (sisi === 'jual') { const p = R.pos[x.id], ada = p ? p.qty + (t0 && t0.sisi === 'jual' && t0.aset === x.id ? t0.qty : 0) : 0; if (o.qty > ada + 1e-9) return err.textContent = 'Jumlah jual melebihi posisi (' + num(ada, 6) + ')'; }
+    if (sisi === 'beli' && (x.harga == null)) { x = Object.assign({}, x, { harga: o.harga, tglHarga: o.tgl }); daftar = daftar.map(a => a.id === x.id ? x : a); ubahAset = true; }
+  }
+  if (rc && sisi === 'beli') { const p = ST.rencana.find(q => q.id === rc); if (p && p.status === 'rencana') simpanDoc('rencana/' + p.id, strip(Object.assign({}, p, { status: 'aktif' }))); }
+  const p0 = R.pos[x.id], tutup = sisi === 'jual' && !t0 && p0 && Math.abs(p0.qty - o.qty) < 1e-9;
+  try {
+    if (ubahAset) await simpanAset(daftar);
+    await simpanDoc('trx/' + (t0 ? t0.id : newId()), o);
+  } catch (e) { return; }
+  ls.set('kelas', kelas);
+  toast('Trade tersimpan');
+  if (rc && tutup) { closeSheet(); const p = ST.rencana.find(q => q.id === rc); if (p) { formRencana(p.id, true); return; } }
+  if (lagi) formTrx(null, 'trade', { tgl: o.tgl, kelas }); else closeSheet();
+}
+
+/* ---------- RENCANA ---------- */
+function formRencana(id, review) {
+  const p = id ? Object.assign({}, ST.rencana.find(x => x.id === id)) : { tgl: today(), status: 'rencana', kelas: ls.get('kelas', 'saham') };
+  const strategi = [...new Set(ST.rencana.map(x => x.strategi).filter(Boolean))];
+  const emosi = ['Tenang', 'Yakin', 'Ragu', 'FOMO', 'Takut', 'Serakah', 'Balas dendam (revenge)', 'Bosan'];
+  openSheet('<form id="fr"><div class="hd"><h2>' + (id ? 'Rencana ' + esc(p.kode) : 'Rencana trade baru') + '</h2><button type="button" class="x" data-x>×</button></div>'
+    + (review ? '<p class="warn">Posisi sudah ditutup. Isi review di bawah selagi masih ingat.</p>' : '')
+    + '<div class="f3"><label class="f"><span>Kode aset</span><input name="kode" required value="' + esc(p.kode || '') + '" list="dlA2"><datalist id="dlA2">' + ST.aset.map(a => '<option value="' + esc(a.kode) + '">').join('') + '</datalist></label><label class="f"><span>Kelas</span><select name="kelas">' + opts(Object.entries(E.KELAS).map(([k, v]) => [k, v.nama]), p.kelas) + '</select></label><label class="f"><span>Tanggal</span><input type="date" name="tgl" value="' + esc(p.tgl || '') + '"></label></div>'
+    + '<div class="f2"><label class="f"><span>Strategi / setup</span><input name="strategi" list="dlS" value="' + esc(p.strategi || '') + '" placeholder="mis. breakout, swing, dividen, value"><datalist id="dlS">' + strategi.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist></label><label class="f"><span>Status</span><select name="status">' + opts([['rencana', 'Rencana (belum masuk)'], ['aktif', 'Aktif (posisi terbuka)'], ['selesai', 'Selesai'], ['batal', 'Batal']], review ? 'selesai' : p.status) + '</select></label></div>'
+    + '<div class="f3"><label class="f"><span>Harga entry</span><input name="entry" inputmode="decimal" value="' + esc(p.entry || '') + '"></label><label class="f"><span>Target</span><input name="target" inputmode="decimal" value="' + esc(p.target || '') + '"></label><label class="f"><span>Stop loss</span><input name="stop" inputmode="decimal" value="' + esc(p.stop || '') + '"></label></div>'
+    + '<div class="f2"><label class="f"><span>Jumlah rencana (lot/gram/unit)</span><input name="qty" inputmode="decimal" value="' + esc(p.qty || '') + '"></label><label class="f"><span>Emosi saat ini</span><select name="emosi"><option value="">—</option>' + opts(emosi.map(e => [e, e]), p.emosi) + '</select></label></div>'
+    + '<div class="hint" id="rrPrev"></div>'
+    + '<label class="f"><span>Alasan masuk (tesis, katalis, sinyal teknikal)</span><textarea name="alasan">' + esc(p.alasan || '') + '</textarea></label>'
+    + '<details' + (review || p.review ? ' open' : '') + '><summary>Review setelah keluar</summary><div class="f2" style="margin-top:8px"><label class="f"><span>Eksekusi sesuai rencana?</span><select name="ikut">' + opts([['', '—'], ['ya', 'Ya'], ['tidak', 'Tidak']], p.ikut || '') + '</select></label><label class="f"><span>Nilai disiplin (1–5)</span><select name="disiplin">' + opts([['', '—'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']], p.disiplin || '') + '</select></label></div><label class="f"><span>Pelajaran / catatan</span><textarea name="review">' + esc(p.review || '') + '</textarea></label></details>'
+    + '<div class="err" id="err"></div><div class="acts">' + (id ? '<button type="button" class="btn del" id="hapus">Hapus</button>' : '') + '<span class="sp"></span><button type="button" class="btn" data-x>Batal</button><button class="btn pri">Simpan</button></div></form>', s => {
+    const f = s.querySelector('#fr');
+    const fv = n => f.querySelector('[name=' + n + ']').value;
+    const rr = () => { const e = E.parseJml(fv('entry')), t = E.parseJml(fv('target')), st = E.parseJml(fv('stop')), q = E.parseQty(fv('qty')), K = E.KELAS[fv('kelas')]; const o = []; if (e > 0 && st > 0 && e !== st) { if (t > 0) o.push('Risk:reward 1 : ' + num((t - e) / (e - st), 2)); o.push('turun ke stop ' + pct((st - e) / e)); if (t > 0) o.push('naik ke target ' + pct((t - e) / e)); if (q > 0) o.push('risiko ' + rp((e - st) * q * K.mult) + (t > 0 ? ' · potensi ' + rp((t - e) * q * K.mult) : '')); } s.querySelector('#rrPrev').textContent = o.join(' · '); };
+    f.addEventListener('input', rr); rr();
+    f.onsubmit = ev => {
+      ev.preventDefault(); const d = new FormData(f);
+      const o = { kode: String(d.get('kode')).trim().toUpperCase(), kelas: d.get('kelas'), tgl: d.get('tgl'), strategi: String(d.get('strategi') || '').trim(), status: d.get('status'), emosi: d.get('emosi') || undefined, alasan: String(d.get('alasan') || '').trim(), ikut: d.get('ikut') || undefined, review: String(d.get('review') || '').trim() || undefined, disiplin: d.get('disiplin') ? +d.get('disiplin') : undefined };
+      ['entry', 'target', 'stop', 'qty'].forEach(k => { const v = k === 'qty' ? E.parseQty(d.get(k)) : E.parseJml(d.get(k)); if (v > 0) o[k] = v; });
+      if (!o.kode) return s.querySelector('#err').textContent = 'Isi kode aset';
+      if (o.status === 'selesai' && !p.tglTutup) o.tglTutup = today(); else if (p.tglTutup) o.tglTutup = p.tglTutup;
+      simpanDoc('rencana/' + (id || newId()), strip(o)).then(() => { closeSheet(); toast('Rencana disimpan'); });
+    };
+    const h = s.querySelector('#hapus'); if (h) h.onclick = () => konfirmasi('Hapus rencana ' + p.kode + '? Trade terkait tetap ada.', 'Hapus', () => hapusDoc('rencana/' + id));
+  });
+}
+
+/* ---------- ekspor/impor ---------- */
+async function unduh(filename, data) {
+  if (typeof claude === 'undefined') {
+    try {
+      const url = URL.createObjectURL(new Blob([data], { type: filename.endsWith('.csv') ? 'text/csv' : 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+      if (filename.endsWith('.json')) ls.set('cadangan', today());
+      toast('Diunduh: ' + filename); return;
+    } catch (e) {}
+  }
+  let dl = null; try { dl = typeof claude !== 'undefined' ? await claude.use('downloads') : null; } catch (e) {}
+  if (dl) { try { await dl.save({ filename, data }); if (filename.endsWith('.json')) ls.set('cadangan', today()); toast('Diunduh: ' + filename); return; } catch (e) { if (e && e.code === 'cancelled') return; } }
+  openSheet('<div class="hd"><h2>' + esc(filename) + '</h2><button class="x" data-x>×</button></div><p class="lbl">Unduhan tidak tersedia di tampilan ini. Salin isinya lalu simpan sebagai file.</p><textarea id="dump" style="min-height:260px;font-size:13px"></textarea><div class="acts"><span class="sp"></span><button class="btn pri" id="cp">Salin</button></div>', s => {
+    s.querySelector('#dump').value = data; s.querySelector('#cp').onclick = () => navigator.clipboard.writeText(data).then(() => toast('Tersalin'), () => toast('Pilih teks lalu salin manual'));
+  });
+}
+const csvCell = v => { const s = String(v == null ? '' : v); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function eksporCSV() {
+  const rows = [['tanggal', 'jenis', 'keterangan', 'akun', 'tipe', 'debit', 'kredit', 'id_transaksi']];
+  R.ledger.forEach(e => { const d = desk(e); e.L.forEach(l => rows.push([e.t.tgl, d.judul, e.t.ket || '', nama(l.a), (A(l.a) || {}).tipe || '', l.d || '', l.k || '', e.t.id])); });
+  unduh('jurnal-' + today() + '.csv', '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\n'));
+}
+function eksporJSON() {
+  unduh('buku-kas-' + today() + '.json', JSON.stringify({ versi: 1, dibuat: new Date().toISOString(), akun: ST.akun, aset: ST.aset, setelan: ST.setelan, trx: ST.trx, rencana: ST.rencana }, null, 1));
+}
+function impor(file) {
+  file.text().then(txt => {
+    let d; try { d = JSON.parse(txt); } catch (e) { return toast('File bukan JSON yang valid'); }
+    if (!d || !Array.isArray(d.akun) || !Array.isArray(d.trx)) return toast('Format cadangan tidak dikenali');
+    konfirmasi('Pulihkan ' + d.akun.length + ' akun, ' + d.trx.length + ' transaksi, ' + (d.rencana || []).length + ' rencana? Data dengan ID sama akan ditimpa; data lain tetap.', 'Pulihkan', async () => {
+      try {
+        toast('Memulihkan…');
+        await simpanAkun(d.akun); await simpanAset(d.aset || []); if (d.setelan) await simpanDoc('meta/setelan', d.setelan);
+        for (const t of d.trx) if (t && t.id) await simpanDoc('trx/' + t.id, strip(t));
+        for (const p of d.rencana || []) if (p && p.id) await simpanDoc('rencana/' + p.id, strip(p));
+        toast('Pemulihan selesai');
+      } catch (e) { toast('Pemulihan terhenti: ' + (e.code || e)); }
+    });
+  });
+}
+
+/* ---------- render & event ---------- */
+const TEMPLAT = [{"id":"kas-tunai","nama":"kas tunai","tipe":"aset","grup":["aktiva lancar","kas"],"bayar":true},{"id":"kas-simpanan","nama":"kas simpanan","tipe":"aset","grup":["aktiva lancar","kas"],"bayar":true},{"id":"rekening-bank-jago","nama":"rekening bank jago","tipe":"aset","grup":["aktiva lancar","kas"],"bayar":true},{"id":"rekening-bank-jatim","nama":"rekening bank jatim","tipe":"aset","grup":["aktiva lancar","kas"],"bayar":true},{"id":"rekening-bca-syariah","nama":"rekening bca syariah","tipe":"aset","grup":["aktiva lancar","kas"],"bayar":true},{"id":"gopay","nama":"gopay","tipe":"aset","grup":["aktiva lancar","kas"],"bayar":true},{"id":"piutang","nama":"piutang","tipe":"aset","grup":["aktiva lancar","piutang"]},{"id":"penyisihan-piutang","nama":"penyisihan piutang","tipe":"aset","grup":["aktiva lancar","piutang"]},{"id":"x-pengeluaran","nama":"x pengeluaran","tipe":"aset","grup":["aktiva lancar"]},{"id":"akun-stockbit","nama":"akun stockbit","tipe":"aset","grup":["investasi jangka panjang","investasi"],"bayar":true},{"id":"akun-pluang","nama":"akun pluang","tipe":"aset","grup":["investasi jangka panjang","investasi"],"bayar":true},{"id":"investasi-saham","nama":"investasi saham","tipe":"aset","grup":["investasi jangka panjang","investasi"]},{"id":"investasi-emas","nama":"investasi emas","tipe":"aset","grup":["investasi jangka panjang","investasi"]},{"id":"investasi-crypto","nama":"investasi crypto","tipe":"aset","grup":["investasi jangka panjang","investasi"]},{"id":"deposito","nama":"deposito","tipe":"aset","grup":["investasi jangka panjang"]},{"id":"obligasi","nama":"obligasi","tipe":"aset","grup":["investasi jangka panjang"]},{"id":"properti-investasi","nama":"properti investasi","tipe":"aset","grup":["investasi jangka panjang"]},{"id":"peralatan","nama":"peralatan","tipe":"aset","grup":["aktiva tetap","peralatan"]},{"id":"penyusutan-peralatan","nama":"penyusutan peralatan","tipe":"aset","grup":["aktiva tetap","peralatan"]},{"id":"kendaraan","nama":"kendaraan","tipe":"aset","grup":["aktiva tetap","kendaraan"]},{"id":"penyusutan-kendaraan","nama":"penyusutan kendaraan","tipe":"aset","grup":["aktiva tetap","kendaraan"]},{"id":"bangunan","nama":"bangunan","tipe":"aset","grup":["aktiva tetap","bangunan"]},{"id":"penyusutan-bangunan","nama":"penyusutan bangunan","tipe":"aset","grup":["aktiva tetap","bangunan"]},{"id":"tanah","nama":"tanah","tipe":"aset","grup":["aktiva tetap"]},{"id":"utang","nama":"utang","tipe":"kewajiban","grup":["kewajiban jangka pendek"]},{"id":"x-pendapatan","nama":"x pendapatan","tipe":"kewajiban","grup":["kewajiban jangka pendek"]},{"id":"utang-kpr","nama":"utang kpr","tipe":"kewajiban","grup":["kewajiban jangka panjang"]},{"id":"utang-hipotek","nama":"utang hipotek","tipe":"kewajiban","grup":["kewajiban jangka panjang"]},{"id":"modal","nama":"modal pemilik","tipe":"ekuitas","grup":[],"auto":true},{"id":"gaji","nama":"gaji","tipe":"pendapatan","grup":["karyawan"]},{"id":"insentif","nama":"insentif","tipe":"pendapatan","grup":["karyawan"]},{"id":"perdin","nama":"perdin","tipe":"pendapatan","grup":["karyawan"]},{"id":"pendapatan-usaha","nama":"pendapatan usaha","tipe":"pendapatan","grup":["usaha"]},{"id":"pengeluaran-usaha","nama":"pengeluaran usaha","tipe":"beban","grup":["usaha"]},{"id":"capital-gain","nama":"capital gain","tipe":"pendapatan","grup":["investasi"]},{"id":"bunga","nama":"bunga","tipe":"pendapatan","grup":["investasi"]},{"id":"dividen","nama":"dividen","tipe":"pendapatan","grup":["investasi"]},{"id":"capital-loss","nama":"capital loss","tipe":"beban","grup":["investasi"]},{"id":"biaya-transaksi","nama":"biaya transaksi","tipe":"beban","grup":["investasi"]},{"id":"freelance","nama":"freelance","tipe":"pendapatan","grup":["lain-lain"]},{"id":"pendapatan-lain-lain","nama":"pendapatan lain-lain","tipe":"pendapatan","grup":["lain-lain"]},{"id":"makanan-minuman","nama":"makanan/minuman","tipe":"beban","grup":["kebutuhan pokok","makanan/minuman"]},{"id":"bahan-pokok","nama":"bahan pokok","tipe":"beban","grup":["kebutuhan pokok","makanan/minuman"]},{"id":"sewa","nama":"sewa","tipe":"beban","grup":["kebutuhan pokok","tempat tinggal"]},{"id":"cicilan-perbaikan","nama":"cicilan/perbaikan","tipe":"beban","grup":["kebutuhan pokok","tempat tinggal"]},{"id":"listrik","nama":"listrik","tipe":"beban","grup":["kebutuhan pokok","tempat tinggal"]},{"id":"air","nama":"air","tipe":"beban","grup":["kebutuhan pokok","tempat tinggal"]},{"id":"iuran","nama":"iuran","tipe":"beban","grup":["kebutuhan pokok","tempat tinggal"]},{"id":"bensin","nama":"bensin","tipe":"beban","grup":["kebutuhan pokok","transportasi"]},{"id":"parkir","nama":"parkir","tipe":"beban","grup":["kebutuhan pokok","transportasi"]},{"id":"kendaraan-umum","nama":"kendaraan umum","tipe":"beban","grup":["kebutuhan pokok","transportasi"]},{"id":"servis-kendaraan","nama":"servis kendaraan","tipe":"beban","grup":["kebutuhan pokok","transportasi"]},{"id":"tol-e-money","nama":"tol/e-money","tipe":"beban","grup":["kebutuhan pokok","transportasi"]},{"id":"pulsa","nama":"pulsa","tipe":"beban","grup":["kebutuhan pokok","tambahan"]},{"id":"laundri","nama":"laundri","tipe":"beban","grup":["kebutuhan pokok","tambahan"]},{"id":"kebutuhan-pokok-lainnya","nama":"kebutuhan pokok lainnya","tipe":"beban","grup":["kebutuhan pokok"]},{"id":"obat","nama":"obat","tipe":"beban","grup":["kesehatan"]},{"id":"bpjs","nama":"bpjs","tipe":"beban","grup":["kesehatan"]},{"id":"check-up","nama":"check-up","tipe":"beban","grup":["kesehatan"]},{"id":"kursus","nama":"kursus","tipe":"beban","grup":["pendidikan"]},{"id":"buku","nama":"buku","tipe":"beban","grup":["pendidikan"]},{"id":"kuliah","nama":"kuliah","tipe":"beban","grup":["pendidikan"]},{"id":"gym","nama":"gym","tipe":"beban","grup":["pengembangan diri"]},{"id":"treatment","nama":"treatment","tipe":"beban","grup":["pengembangan diri"]},{"id":"pengembangan-diri-lainnya","nama":"pengembangan diri lainnya","tipe":"beban","grup":["pengembangan diri"]},{"id":"shopping","nama":"shopping","tipe":"beban","grup":["hiburan"]},{"id":"jalan-jalan","nama":"jalan-jalan","tipe":"beban","grup":["hiburan"]},{"id":"jajan-nongkrong","nama":"jajan/nongkrong","tipe":"beban","grup":["hiburan"]},{"id":"nonton-streaming","nama":"nonton/streaming","tipe":"beban","grup":["hiburan"]},{"id":"hiburan-lainnya","nama":"hiburan lainnya","tipe":"beban","grup":["hiburan"]},{"id":"admin-pajak","nama":"admin/pajak","tipe":"beban","grup":[]},{"id":"penyusutan","nama":"penyusutan","tipe":"beban","grup":[]},{"id":"memberi-istri","nama":"memberi istri","tipe":"beban","grup":["amal"]},{"id":"memberi-orang-tua","nama":"memberi orang tua","tipe":"beban","grup":["amal"]},{"id":"memberi-saudara","nama":"memberi saudara","tipe":"beban","grup":["amal"]},{"id":"sumbangan-lainnya","nama":"sumbangan lainnya","tipe":"beban","grup":["amal"]},{"id":"pengeluaran-lain-lain","nama":"pengeluaran lain-lain","tipe":"beban","grup":[]}];
+const VIEWS = { beranda: vBeranda, riwayat: vRiwayat, budget: vBudget, laporan: vLaporan, investasi: vInvestasi, pengaturan: vPengaturan };
+const view = () => { const h = location.hash.slice(1); return VIEWS[h] ? h : 'beranda'; };
+function render() {
+  const v = $('#view');
+  if (!R) return;
+  if (!ST.akun.length) { v.innerHTML = '<div class="card" style="max-width:640px;margin:0 auto"><h2>Selamat datang di Buku Kas</h2><p>Data belum ada di perangkat ini. Pilih cara memulai:</p><div class="acts"><label class="btn pri">Pulihkan dari file cadangan (.json)<input type="file" id="impor" accept=".json,application/json" hidden></label><button class="btn" data-act="templat">Mulai dengan bagan akun standar</button></div><p class="lbl">File cadangan berisi bagan akun, saldo, budget, transaksi, dan rencana trade. Semua data tersimpan hanya di perangkat ini, tidak dikirim ke mana pun.</p></div>'; return; }
+  const sy = window.scrollY, ae = document.activeElement, aid = ae && ae.id, pos = ae && ae.selectionStart;
+  OBS.splice(0).forEach(o => o.disconnect());
+  const cur = view();
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
+  try { v.innerHTML = VIEWS[cur](); } catch (e) { v.innerHTML = '<div class="card neg">Terjadi kesalahan menampilkan halaman: ' + esc(e.message) + '</div>'; console.error(e); }
+  const nw = v.querySelector('[data-ch=nw]'); if (nw) { const pts = seriKekayaan(); if (pts.length > 1) grafikGaris(nw, pts, { aria: 'kekayaan bersih per bulan' }); else nw.innerHTML = '<div class="empty" style="position:absolute;inset:0;display:grid;place-items:center">Grafik bulanan muncul mulai bulan kedua pencatatan.</div>'; }
+  const eq = v.querySelector('[data-ch=eq]'); if (eq) { const s = E.statistik(UI.statTahun ? R.sells.filter(x => x.tgl.startsWith(UI.statTahun)) : R.sells); grafikGaris(eq, [{ l: 'awal', v: 0 }].concat(s.kurva.map(k => ({ l: tglLabel(k.tgl).replace(/ \d{4}$/, ''), v: k.v }))), { aria: 'kurva P/L', nol: true, warna: '--teal' }); }
+  window.scrollTo(0, sy);
+  if (aid) { const el = document.getElementById(aid); if (el) { el.focus(); try { if (pos != null) el.setSelectionRange(pos, pos); } catch (e) {} } }
+}
+function cekCatat() { if (location.hash === '#catat' && ST.akun.length) { history.replaceState(null, '', '#beranda'); render(); formTrx(null); } }
+window.addEventListener('hashchange', () => { window.scrollTo(0, 0); render(); cekCatat(); });
+$('#fab').onclick = () => formTrx(null, view() === 'investasi' ? 'trade' : null);
+document.addEventListener('click', e => {
+  const t = e.target;
+  const sg = t.closest('#view [data-seg]'); if (sg) { UI[sg.dataset.seg] = sg.dataset.v; render(); return; }
+  const ed = t.closest('#view [data-edit]'); if (ed) { const tr = ST.trx.find(x => x.id === ed.dataset.edit); if (tr) formTrx(tr.id); return; }
+  const ak = t.closest('#view [data-akun]'); if (ak) { formAkun(ak.dataset.akun); return; }
+  const bb = t.closest('#view [data-bb]'); if (bb) { UI.bb = bb.dataset.bb; UI.lap = 'bb'; render(); return; }
+  const pl = t.closest('#view [data-plan]'); if (pl) { formRencana(pl.dataset.plan, false); return; }
+  const ac = t.closest('#view [data-act]'); if (!ac) return;
+  const a = ac.dataset.act;
+  if (a === 'more') { UI.limit += 200; render(); }
+  else if (a === 'trade') formTrx(null, 'trade');
+  else if (a === 'plan') formRencana(null);
+  else if (a === 'akunBaru') formAkun(null);
+  else if (a === 'csv') eksporCSV();
+  else if (a === 'templat') { Promise.all([simpanDoc('meta/setelan', { mulai: today() }), simpanDoc('meta/aset', { list: [] })]).then(() => simpanAkun(TEMPLAT.map(x => Object.assign({ saldo: 0 }, x)))).then(() => toast('Bagan akun standar dipasang. Isi saldo awal di Pengaturan.')); }
+  else if (a === 'json') eksporJSON();
+  else if (a === 'simpanMulai') { const v = $('#mulai').value; if (v) simpanDoc('meta/setelan', Object.assign({}, ST.setelan, { mulai: v })).then(() => toast('Tersimpan')); }
+  else if (a === 'harga') {
+    if (!UI.hargaEdit) { UI.hargaEdit = true; render(); return; }
+    let ubah = false; const tg = today();
+    const list = ST.aset.map(x => { const inp = document.querySelector('.hrg[data-id="' + CSS.escape(x.id) + '"]'); if (!inp) return x; const v = inp.value.trim() === '' ? null : E.parseQty(inp.value); if (v != null && !(v > 0)) return x; if (v === (x.harga == null ? null : +x.harga)) return x; ubah = true; return Object.assign({}, x, { harga: v == null ? undefined : v, tglHarga: v == null ? undefined : tg }); });
+    UI.hargaEdit = false;
+    if (ubah) simpanAset(list.map(strip2)).then(() => toast('Harga diperbarui')); else render();
+  }
+});
+const strip2 = o => { const d = Object.assign({}, o); Object.keys(d).forEach(k => d[k] === undefined && delete d[k]); return d; };
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'cari') { UI.cari = t.value; UI.limit = 150; clearTimeout(tTimer2); tTimer2 = setTimeout(render, 200); }
+});
+let tTimer2;
+document.addEventListener('change', e => {
+  const t = e.target, m = { fBulan: 'fBulan', fJenis: 'fJenis', fAkun: 'fAkun', bBulan: 'bulan', lrTahun: 'tahun', nrcTgl: 'nrcTgl', katBulan: 'kat', bbAkun: 'bb', bbBulan: 'bbBulan', statTahun: 'statTahun' };
+  if (m[t.id]) { UI[m[t.id]] = t.value; if (t.id === 'bbAkun') ls.set('bb', t.value); render(); }
+  if (t.id === 'impor' && t.files[0]) impor(t.files[0]);
+});
+
+/* ---------- koneksi data ---------- */
+function status(m) { $('#status').textContent = m; }
+function siapRender() { hitung(); render(); const n = ST.trx.length; status(ST.mode === 'db' ? n + ' transaksi · tersimpan otomatis' : ST.mode === 'perangkat' ? n + ' transaksi · tersimpan di perangkat ini' + (navigator.onLine ? '' : ' · offline') : ST.mode === 'lokal' ? 'Penyimpanan tidak tersedia: data hanya sementara' : 'Memuat…'); }
+async function mulai() {
+  hitung();
+  let db = null;
+  try { db = typeof claude !== 'undefined' ? await claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) {
+    try {
+      await IDB.open();
+      (await IDB.all()).forEach(([k, v]) => lokal(k, v, true));
+      ST.mode = 'perangkat';
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    } catch (e) { ST.mode = 'lokal'; }
+    if (!ST.setelan.mulai) ST.setelan = Object.assign({ mulai: today() }, ST.setelan);
+    siapRender(); cekCatat(); window.__bk = { ST, lokal, siapRender, IDB };
+    window.addEventListener('online', siapRender); window.addEventListener('offline', siapRender);
+    return;
+  }
+  ST.db = db; ST.mode = 'db';
+  const tm = setTimeout(() => status('Data belum bisa dijangkau. Periksa koneksi; halaman akan memperbarui sendiri.'), 10000);
+  const perlu = new Set(['akun', 'aset', 'setelan', 'trx', 'rencana']), seen = new Set();
+  const done = (k, s) => { seen.add(k); if (!s.metadata.fromCache && perlu.delete(k) && !perlu.size) clearTimeout(tm); if (seen.size === 5) siapRender(); };
+  const errH = k => e => { clearTimeout(tm); status('Gagal memuat ' + k + ' (' + (e && e.code) + ')'); };
+  const metaSub = (id, apply) => db.doc('meta/' + id).onSnapshot(s => { apply(s.exists ? s.data() : null); done(id, s); }, errH(id));
+  metaSub('akun', d => { ST.akun = d && Array.isArray(d.list) ? d.list : []; });
+  metaSub('aset', d => { ST.aset = d && Array.isArray(d.list) ? d.list : []; });
+  metaSub('setelan', d => { ST.setelan = d || {}; });
+  const colSub = (c) => db.collection(c).onSnapshot(s => { ST[c] = s.docs.map(x => Object.assign({}, x.data(), { id: x.id })); done(c, s); }, errH(c));
+  colSub('trx'); colSub('rencana');
+}
+mulai();
+if ('serviceWorker' in navigator && typeof claude === 'undefined' && /^https?:$/.test(location.protocol)) { window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
+}
+
+</script>
+</body>
+</html>
