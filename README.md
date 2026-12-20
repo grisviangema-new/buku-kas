@@ -30,4 +30,4 @@ Pengaturan → Cadangan lengkap (JSON). Buat rutin (aplikasi mengingatkan setiap
 dan pakai file yang sama untuk memindahkan data ke HP/laptop lain.
 
 ## Update aplikasi
-Ganti `index.html` di repo, lalu naikkan `VERSI` di `sw.js` (mis. `bukukas-v3`) supaya cache lama diganti.
+Ganti `index.html` di repo, lalu naikkan `VERSI` di `sw.js` (mis. `bukukas-v4`) supaya cache lama diganti.
